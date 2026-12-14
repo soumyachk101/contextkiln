@@ -1,49 +1,67 @@
-<div align="center">
-  <img src="assets/logo.webp" width="88" height="88" alt="" />
-  <h1>ContextKiln</h1>
-  <p><strong>Turn rough intent into work you can check.</strong></p>
-  <p>Twelve practical workflows for AI coding agents. Pick one for the job in front of you.</p>
-  <p><a href="#install">Install</a> · <a href="#the-skills">Skills</a> · <a href="#before-and-after">Before / after</a> · <a href="#benchmark">Benchmark</a></p>
-  <img src="assets/kiln.webp" width="880" alt="Glowing kiln aperture in black ceramic, with copper light cutting through the opening" />
-</div>
+# ContextKiln
+
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/cover-mobile.svg" />
+  <img src="assets/cover.svg" width="880" alt="Make the work checkable. ContextKiln: twelve skills, one shared catalog." />
+</picture>
+
+A field guide for coding agents, in twelve installable skills. **Use one when you need it.** There’s no mandatory setup workflow or background service.
+
+[Install](#install) · [Before / after](#before-and-after) · [Skill index](#skill-index) · [Benchmark](#installer-benchmark)
 
 ## Install
 
-From the project where you want the skills (Node.js 22.20+):
+From your project folder (Node.js 22.20+):
 
 ```sh
 npx skills add soumyachk101/contextkiln
 ```
 
-<details>
-<summary><strong>Pick one skill or install the whole pack</strong></summary>
+Or start with just one skill:
 
 ```sh
-# One skill for one agent
-npx skills add soumyachk101/contextkiln --skill match-reference -a codex
+npx skills add soumyachk101/contextkiln \
+  --skill release-evidence -a codex
+```
 
-# All twelve skills for these six agent targets
+[Native plugin commands and compatibility →](docs/plugins.md)
+
+<details>
+<summary>Install the whole pack across the six target agents</summary>
+
+```sh
 npx skills add soumyachk101/contextkiln --skill '*' \
   -a claude-code codex cursor opencode kiro-cli antigravity
 ```
 
-Project scope is the default. Use `-g` only if you want the skills across projects.
+Install one route per tool to avoid duplicate skills. Project scope is the default. Add `-g` only for a user-wide install.
 
 </details>
 
-### Native plugins
+## Start with the problem
 
-| Tool | Install route |
-| --- | --- |
-| **Claude Code** · **Codex CLI** | Native marketplace packages. Both CLI installs verified. |
-| **Cursor** · **Kiro** · **Antigravity** | Native plugin or Power packaging. See tool-specific setup; not run in the editors. |
-| **OpenCode** | Built-in skill catalog, with no JavaScript hook. |
+| If you’re stuck here | Use | What you can hand to someone |
+| --- | --- | --- |
+| **The feedback is vague.** | [rewrite](skills/rewrite/SKILL.md) | A brief that preserves the ask, the constraints, and the finish line. |
+| **The interface feels off.** | [design-audit](skills/design-audit/SKILL.md) | A ranked critique tied to what the user needs to do. |
+| **The diff looks right but needs proof.** | [release-evidence](skills/release-evidence/SKILL.md) | A repeatable before/after check, with the gaps called out. |
 
-[Native install commands, manifests, and local validation →](docs/plugins.md)
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/workflow.svg#still" />
+    <img src="assets/workflow.svg" width="880" alt="ContextKiln workflow: start with intent, make an artifact, then check it against evidence" />
+  </picture>
+</p>
 
-Pick one install route per tool to avoid duplicate skills. These packages aren’t listed in a public plugin store.
+## Before and after
 
-## The skills
+<img src="assets/before-after.svg" width="880" alt="Before: search resets and caching might be the cause. After: enter tea, open a result, press Back, expect tea to remain, investigate without editing." />
+
+**Same bug report, more useful instructions.** The rewritten task defines the exact repro and protects the no-edit boundary. It does not promote a guess about caching into a diagnosis.
+
+[Read both examples in text: prompt rewrite and visual reference check →](examples/before-after.md)
+
+## Skill index
 
 ### Core workflows
 
@@ -72,22 +90,7 @@ Pick one install route per tool to avoid duplicate skills. These packages aren�
 | [change-slices](skills/change-slices/SKILL.md) | A scoped feature needs a small first step. | Independently checkable slices with behavior-first test cases. |
 | [release-evidence](skills/release-evidence/SKILL.md) | A PR is ready for a reviewer to check the claim. | Pinned before/after observations, a control case, and explicit gaps. |
 
-<p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/workflow.svg#still" />
-    <img src="assets/workflow.svg" width="880" alt="ContextKiln workflow: start with intent, make an artifact, then check it against evidence" />
-  </picture>
-</p>
-
-## Before and after
-
-<img src="assets/before-after.svg" width="880" alt="Before: search resets and caching might be the cause. After: enter tea, open a result, press Back, expect tea to remain, investigate without editing." />
-
-**Same bug report, more useful instructions.** The rewritten task defines the exact repro and protects the no-edit boundary. It does not promote a guess about caching into a diagnosis.
-
-[Read both examples in text: prompt rewrite and visual reference check →](examples/before-after.md)
-
-## Benchmark
+## Installer benchmark
 
 <p align="center"><img src="benchmarks/results.svg" width="880" alt="Median CLI time: discovery 0.832 seconds, single-skill install 0.879 seconds, full pack install 0.785 seconds" /></p>
 
@@ -109,10 +112,10 @@ node benchmarks/run.mjs
 
 ## Compatibility
 
-All twelve workflows use the [Agent Skills format](https://agentskills.io/specification). Native plugin files package the same skills; they do not start background workers or add MCP servers. [Other installer targets](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) can use the portable skills.
+The same [Agent Skills](https://agentskills.io/specification) files power the portable install and native packages. **Claude Code and Codex CLI installs were tested.** Cursor, Kiro, and Antigravity have native package configurations; OpenCode has a skill catalog. The native clients for those four weren’t run.
 
-Media analysis needs access to the recording, visual checks need a renderer, and a live panel needs a runnable app. Each skill says how to proceed when those capabilities are missing. For shared project context, start with the optional [project brief](examples/project-brief.md); nothing edits your project instructions automatically.
+Video, screenshot comparison, and live UI controls need corresponding tool access. Every skill has a fallback. [See installation routes](docs/plugins.md) or use the optional [project brief](examples/project-brief.md) to carry context between sessions.
 
-<p><a href="assets/icon.png">Download the ContextKiln mark (PNG)</a></p>
+[ContextKiln mark](assets/icon.png) · [Original kiln artwork](assets/kiln.webp)
 
 <sub>Independent workflows inspired by <a href="https://x.com/0xCodila/status/2132494572479541686">Codila’s illustrated recap</a>. Not an official product of the companies mentioned there.</sub>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="330" viewBox="0 0 460 330" role="img" aria-labelledby="title desc">
+<title id="title">ContextKiln: Make the work checkable.</title>
+<desc id="desc">Twelve portable skills for shaping a brief, building a small change and verifying the result.</desc>
+<defs>
+<linearGradient id="plate" x2="1" y2="1"><stop stop-color="#231915"/><stop offset=".57" stop-color="#171310"/><stop offset="1" stop-color="#0d0d0c"/></linearGradient>
+<radialGradient id="heat"><stop stop-color="#f89344" stop-opacity=".18"/><stop offset=".62" stop-color="#b74f25" stop-opacity=".08"/><stop offset="1" stop-color="#1b110c" stop-opacity="0"/></radialGradient>
+<linearGradient id="rim" x2="1" y2="1"><stop stop-color="#412b20"/><stop offset=".34" stop-color="#ffbc82"/><stop offset=".60" stop-color="#cb7139"/><stop offset="1" stop-color="#392820"/></linearGradient>
+<pattern id="screen" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 .5h5" stroke="#f6d6b6" stroke-opacity=".035"/></pattern>
+<clipPath id="panel"><rect width="460" height="330" rx="19"/></clipPath>
+</defs>
+<g clip-path="url(#panel)">
+<rect width="460" height="330" fill="url(#plate)"/>
+<rect width="460" height="330" fill="url(#screen)"/>
+<circle cx="370" cy="211" r="150" fill="url(#heat)"/>
+<g transform="translate(370,211) scale(0.71)" fill="none" opacity=".52">
+<circle r="172" stroke="#453126"/>
+<circle r="155" stroke="#574032" stroke-dasharray="1 8"/>
+<circle r="137" stroke="#563b2c"/>
+<circle r="116" stroke="#674636"/>
+<circle r="101" stroke="url(#rim)" stroke-width="5"/>
+<circle r="94" stroke="#d7854e" stroke-opacity=".32"/>
+<circle r="77" fill="#0d0c0b" stroke="#57392b"/>
+<path d="M-145 0h25m240 0h25M0-145v25m0 240v25" stroke="#b37450"/>
+<path d="M-31 3l18 18L28-20" stroke="#f0b182" stroke-width="3" stroke-linecap="round" opacity="0.38"/>
+</g>
+<rect x="1" y="1" width="458" height="328" rx="18" fill="none" stroke="#714936"/>
+<path d="M25 43h26" stroke="#ffb879" stroke-width="2"/>
+<text x="62" y="48" fill="#efba98" font-family="ui-monospace,Consolas,monospace" font-size="12" letter-spacing="2">CONTEXTKILN / FIELD GUIDE</text>
+<g fill="#fff0e2" font-family="Georgia,serif" font-weight="bold" font-size="54" letter-spacing="-2">
+<text x="24" y="120">Make the work</text>
+<text x="24" y="180">checkable.</text>
+</g>
+<text x="26" y="228" fill="#d7baa7" font-family="system-ui,sans-serif" font-size="17">From loose brief to a verified change.</text>
+<text x="26" y="279" fill="#efba98" font-family="ui-monospace,Consolas,monospace" font-size="12" letter-spacing="1.25">12 SKILLS  /  ONE SHARED CATALOG</text>
+</g></svg>
