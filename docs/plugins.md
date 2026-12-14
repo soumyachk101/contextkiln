@@ -1,6 +1,6 @@
 # Install ContextKiln in your editor
 
-Pick **one route per tool**. The [portable installer](../README.md) lets you select individual skills. The native routes below load all six from the same [skills directory](../skills/). Installing both can give you duplicate commands.
+Pick **one route per tool**. The [portable installer](../README.md) lets you select individual skills. The native routes below load all twelve from the same [skills directory](../skills/). Installing both can give you duplicate commands.
 
 These are repository installs, not listings in a public store. The plugin has no background process, hooks, or MCP server. Your agent still needs its own access to any media or running app you want it to inspect.
 
@@ -59,7 +59,7 @@ agy plugin install https://github.com/soumyachk101/contextkiln
 agy plugin list --json
 ```
 
-Look for `contextkiln` and the six skill names. [Antigravity plugin guide](https://antigravity.google/docs/plugins/) · [Portable manifest](../plugin.json)
+Look for `contextkiln` and the twelve skill names. [Antigravity plugin guide](https://antigravity.google/docs/plugins/) · [Portable manifest](../plugin.json)
 
 ## OpenCode
 

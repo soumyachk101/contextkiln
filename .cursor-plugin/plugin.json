@@ -1,19 +1,18 @@
 {
   "name": "contextkiln",
-  "version": "1.0.0",
-  "description": "Turn rough feedback into a clear brief, compare prototypes, match references, review video, tune a UI, and capture lessons.",
+  "version": "1.1.0",
+  "description": "Twelve workflows for product design, motion, scoped engineering changes, and reproducible release evidence.",
   "author": {
     "name": "Soumya Chakraborty"
   },
   "repository": "https://github.com/soumyachk101/contextkiln",
   "keywords": [
     "contextkiln",
-    "prompt rewrite",
-    "prototypes",
-    "match reference",
-    "video notes",
-    "tweak panel",
-    "project lessons"
+    "agent skills",
+    "art direction",
+    "motion review",
+    "test-first changes",
+    "release evidence"
   ],
   "displayName": "ContextKiln"
 }

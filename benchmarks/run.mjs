@@ -14,7 +14,9 @@ import { stripVTControlCharacters } from 'node:util';
 const cli = 'skills@1.11.0';
 const rounds = 9;
 const root = process.argv[2] ? resolve(process.argv[2]) : fileURLToPath(new URL('../', import.meta.url));
-const names = ['lessons', 'match-reference', 'prototypes', 'rewrite', 'tweak-panel', 'video-notes'];
+const names = readdirSync(join(root, 'skills'), { withFileTypes: true })
+  .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
+assert.ok(names.includes('match-reference'));
 const agents = {
   'claude-code': 'Claude Code', codex: 'Codex', cursor: 'Cursor', opencode: 'OpenCode',
   'kiro-cli': 'Kiro CLI', antigravity: 'Antigravity',
