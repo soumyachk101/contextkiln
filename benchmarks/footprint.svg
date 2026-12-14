@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="373" viewBox="0 0 880 373" role="img" aria-labelledby="title desc">
+<title id="title">Portable skill files in bytes</title>
+<desc id="desc">tweak-panel: 2977. video-notes: 2860. prototypes: 2436. match-reference: 2323. lessons: 2068. rewrite: 2052. Total: 14716 bytes.</desc>
+<style>
+text{font-family:Arial,Helvetica,sans-serif;font-size:20px;fill:#fff5df}
+.meta,.value,.tick{font-family:ui-monospace,'Liberation Mono',monospace;font-size:15px}
+.meta{letter-spacing:1.2px;fill:#ffb45f}.tick{fill:#c7b6a7}
+.value{font-size:20px;font-weight:bold;text-anchor:end}
+</style>
+<rect x="1" y="1" width="878" height="371" rx="19" fill="#100e0d" stroke="#44362b"/>
+<path d="M30 56H850" stroke="#44362b"/>
+<defs><linearGradient id="heat"><stop stop-color="#c34c25"/><stop offset="1" stop-color="#ffb45f"/></linearGradient></defs>
+<text class="meta" x="30" y="36">SKILL.MD / SOURCE BYTES</text>
+<text class="value" x="850" y="37">14,716 B total</text>
+<text x="30" y="98">tweak-panel</text>
+<rect x="214" y="86" width="488" height="12" rx="3" fill="#30231c"/>
+<rect x="214" y="86" width="484.26" height="12" rx="3" fill="url(#heat)"/>
+<text class="value" x="850" y="98">2,977 B</text>
+<text x="30" y="139">video-notes</text>
+<rect x="214" y="127" width="488" height="12" rx="3" fill="#30231c"/>
+<rect x="214" y="127" width="465.23" height="12" rx="3" fill="url(#heat)"/>
+<text class="value" x="850" y="139">2,860 B</text>
+<text x="30" y="180">prototypes</text>
+<rect x="214" y="168" width="488" height="12" rx="3" fill="#30231c"/>
+<rect x="214" y="168" width="396.26" height="12" rx="3" fill="url(#heat)"/>
+<text class="value" x="850" y="180">2,436 B</text>
+<text x="30" y="221">match-reference</text>
+<rect x="214" y="209" width="488" height="12" rx="3" fill="#30231c"/>
+<rect x="214" y="209" width="377.87" height="12" rx="3" fill="url(#heat)"/>
+<text class="value" x="850" y="221">2,323 B</text>
+<text x="30" y="262">lessons</text>
+<rect x="214" y="250" width="488" height="12" rx="3" fill="#30231c"/>
+<rect x="214" y="250" width="336.39" height="12" rx="3" fill="url(#heat)"/>
+<text class="value" x="850" y="262">2,068 B</text>
+<text x="30" y="303">rewrite</text>
+<rect x="214" y="291" width="488" height="12" rx="3" fill="#30231c"/>
+<rect x="214" y="291" width="333.79" height="12" rx="3" fill="url(#heat)"/>
+<text class="value" x="850" y="303">2,052 B</text>
+<text class="tick" x="30" y="346">Uncompressed files, including frontmatter. Not a token estimate.</text>
+</svg>

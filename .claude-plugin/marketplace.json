@@ -1,0 +1,16 @@
+{
+  "name": "contextkiln-tools",
+  "owner": {
+    "name": "Soumya Chakraborty"
+  },
+  "plugins": [
+    {
+      "name": "contextkiln",
+      "source": "./",
+      "description": "Turn rough feedback into a clear brief, compare prototypes, match references, review video, tune a UI, and capture lessons."
+    }
+  ],
+  "metadata": {
+    "description": "Six skills for clarifying, prototyping and verifying software changes."
+  }
+}
