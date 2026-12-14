@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="202" viewBox="0 0 880 202" role="img" aria-labelledby="title desc">
+<title id="title">ContextKiln workflow</title><desc id="desc">Capture intent, build a small artifact, and verify it against evidence.</desc>
+<defs><linearGradient id="copper"><stop stop-color="#8c4629"/><stop offset=".55" stop-color="#ffac64"/><stop offset="1" stop-color="#7e3d27"/></linearGradient></defs>
+<style>
+.streak{opacity:0}
+@media(prefers-reduced-motion:no-preference){.streak{animation:trace 2.6s cubic-bezier(.23,.66,.37,.95) 1 both}@keyframes trace{0%{transform:translateX(0);opacity:0}15%{opacity:1}80%{opacity:.8}100%{transform:translateX(645px);opacity:0}}}
+#still:target ~ .streak{animation:none;opacity:0}
+</style>
+<rect id="still" width="880" height="202" rx="19" fill="#12110f"/>
+<rect x="1" y="1" width="878" height="200" rx="18" fill="none" stroke="#4f4136"/>
+<text x="29" y="32" fill="#e1a984" font-family="monospace" font-size="13" letter-spacing="2">CONTEXTKILN / FROM NOTES TO EVIDENCE</text>
+<path d="M115 92h650" stroke="url(#copper)" stroke-width="2"/>
+<circle class="streak" cx="115" cy="92" r="5" fill="#ffe2ba"/>
+<g stroke="#d98a4c" stroke-width="2" fill="#1c1713"><circle cx="131" cy="92" r="15"/><circle cx="440" cy="92" r="15"/><circle cx="749" cy="92" r="15"/></g>
+<g fill="#f6e5db" font-family="system-ui,sans-serif" font-weight="650" font-size="22" text-anchor="middle"><text x="131" y="143">Capture intent</text><text x="440" y="143">Make it runnable</text><text x="749" y="143">Verify the result</text></g>
+<g fill="#c7aea0" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle"><text x="131" y="171">Name the outcome.</text><text x="440" y="171">Build the smallest slice.</text><text x="749" y="171">Keep the evidence.</text></g>
+</svg>

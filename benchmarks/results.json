@@ -1,0 +1,115 @@
+{
+  "measuredAtUTC": "2026-12-14T19:05:27.383Z",
+  "runtime": {
+    "node": "v24.24.0",
+    "npm": "11.21.3",
+    "cli": "skills@1.11.0",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "method": {
+    "source": "Local copy of skills/ only; fresh project and home per command; warm npm cache; npx --offline.",
+    "timing": "Wall time from spawning npx to exit, including startup. Setup and assertions excluded.",
+    "order": "Rotate list, one, all by one place each round. Discard one warm-up per scenario.",
+    "rounds": 9,
+    "units": "ms",
+    "scenarios": [
+      {
+        "id": "list",
+        "args": [
+          "--list"
+        ]
+      },
+      {
+        "id": "one",
+        "args": [
+          "--skill",
+          "match-reference",
+          "-a",
+          "codex",
+          "--project",
+          "-y",
+          "--json"
+        ]
+      },
+      {
+        "id": "all",
+        "args": [
+          "--skill",
+          "*",
+          "-a",
+          "claude-code",
+          "codex",
+          "cursor",
+          "opencode",
+          "kiro-cli",
+          "antigravity",
+          "--project",
+          "-y",
+          "--json"
+        ]
+      }
+    ]
+  },
+  "inputs": {
+    "lessons": {
+      "bytes": 2068,
+      "sha256": "cdc7aa199ba2683a6d551042570bea68e1db74b5be5dae0d26b006e1cc0951ae"
+    },
+    "match-reference": {
+      "bytes": 2323,
+      "sha256": "d2f11f50f1944db373e7d7dbac29a8da7fdc5778889363251cc1c96bf44ac8c8"
+    },
+    "prototypes": {
+      "bytes": 2436,
+      "sha256": "b07d9c5b10f467e49f54749b750a1b0102292973d5d5578ddbb79b29ccd2d646"
+    },
+    "rewrite": {
+      "bytes": 2052,
+      "sha256": "18a432506aedaa16f4f13cb390196373c3448b4556a272fee0770c9d7a476dac"
+    },
+    "tweak-panel": {
+      "bytes": 2977,
+      "sha256": "1af3edfc1f7bbd2aa7acc90af49654b7bec84cee1516a21576356e78f487b96a"
+    },
+    "video-notes": {
+      "bytes": 2860,
+      "sha256": "2b69b685445778b0ef8fd67517196403d0a765b07902ca7770fdac892ff50a40"
+    }
+  },
+  "samples": {
+    "list": [
+      688.91,
+      797.64,
+      1690.12,
+      1266.14,
+      743.51,
+      934.78,
+      1556.03,
+      1123.5,
+      1566.33
+    ],
+    "one": [
+      885.94,
+      1115.45,
+      1396.45,
+      812.09,
+      683.88,
+      1237.91,
+      1833.65,
+      1782.24,
+      1002.2
+    ],
+    "all": [
+      883.64,
+      1253.51,
+      1575.98,
+      1320.2,
+      1089.22,
+      835.25,
+      1914.59,
+      1708.64,
+      1430.85
+    ]
+  }
+}

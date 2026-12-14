@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="284" viewBox="0 0 880 284" role="img" aria-labelledby="title desc">
+<title id="title">Before and after: a rough bug report becomes a testable brief</title>
+<desc id="desc">Before: Search resets and it might be caching. After: search for tea, open a result, press Back, expect the query to remain. Trace the lost state without editing.</desc>
+<style>
+.trace{opacity:0}
+@media(prefers-reduced-motion:no-preference){.trace{animation:draw 2s ease-out 1 both}@keyframes draw{0%{opacity:0;stroke-dashoffset:400}22%{opacity:1}78%{opacity:1}100%{opacity:0;stroke-dashoffset:0}}}
+</style>
+<rect width="880" height="284" rx="20" fill="#13120f"/>
+<rect x="1" y="1" width="878" height="282" rx="19" fill="none" stroke="#4f4136"/>
+<g font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="13" letter-spacing="2">
+<text x="30" y="35" fill="#d5aa89">FIELD EXAMPLE / REWRITE</text>
+<text x="30" y="85" fill="#dfb393">01 / ROUGH INPUT</text>
+<text x="448" y="85" fill="#ffc98b">02 / TESTABLE BRIEF</text>
+</g>
+<path d="M30 53h820M418 77v174" stroke="#4f4136"/>
+<path class="trace" d="M448 53h400" fill="none" stroke="#ee8c49" stroke-width="2" stroke-dasharray="400"/>
+<g font-family="system-ui,sans-serif" fill="#f9ebe0">
+<text x="30" y="122" font-size="22" font-weight="650">“Search resets every time.”</text>
+<text x="30" y="155" font-size="18" fill="#cfbdb1">Typed “tea”, opened a result, hit Back.</text>
+<text x="30" y="181" font-size="18" fill="#cfbdb1">Maybe caching? Just find out why.</text>
+<text x="448" y="122" font-size="22" font-weight="650">Keep the query on Back.</text>
+<text x="448" y="155" font-size="18">1. Search “tea”, open a result, go Back.</text>
+<text x="448" y="181" font-size="18">2. Expect “tea” to remain in the field.</text>
+<text x="448" y="207" font-size="18">3. Trace the lost state. Do not edit.</text>
+<text x="30" y="245" font-size="13" fill="#c1a799">ONE INPUT · TWO OUTPUT FORMATS · ILLUSTRATIVE, NOT A BENCHMARK</text>
+</g>
+</svg>

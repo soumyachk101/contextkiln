@@ -1,0 +1,46 @@
+{
+  "skills": [
+    {
+      "name": "lessons",
+      "version": "1.0.0",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "match-reference",
+      "version": "1.0.0",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "prototypes",
+      "version": "1.0.0",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "rewrite",
+      "version": "1.0.0",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "tweak-panel",
+      "version": "1.0.0",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "video-notes",
+      "version": "1.0.0",
+      "files": [
+        "SKILL.md"
+      ]
+    }
+  ]
+}
