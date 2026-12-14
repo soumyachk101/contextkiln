@@ -1,34 +1,33 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "contextkiln",
-  "version": "1.0.0",
-  "description": "Turn rough feedback into a clear brief, compare prototypes, match references, review video, tune a UI, and capture lessons.",
+  "version": "1.1.0",
+  "description": "Twelve workflows for product design, motion, scoped engineering changes, and reproducible release evidence.",
   "author": {
     "name": "Soumya Chakraborty"
   },
   "repository": "https://github.com/soumyachk101/contextkiln",
   "keywords": [
     "contextkiln",
-    "prompt rewrite",
-    "prototypes",
-    "match reference",
-    "video notes",
-    "tweak panel",
-    "project lessons"
+    "agent skills",
+    "art direction",
+    "motion review",
+    "test-first changes",
+    "release evidence"
   ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "ContextKiln",
-        "shortDescription": "Six skills for turning feedback into testable changes",
-        "longDescription": "Turn rough feedback into a clear brief, compare prototypes, match references, review video, tune a UI, and capture lessons.",
+        "shortDescription": "Twelve skills for designing and verifying software",
+        "longDescription": "Twelve workflows for product design, motion, scoped engineering changes, and reproducible release evidence.",
         "developerName": "Soumya Chakraborty",
         "category": "Productivity",
         "websiteURL": "https://github.com/soumyachk101/contextkiln",
         "defaultPrompt": [
-          "Turn my notes into a brief without changing the requirements.",
-          "Compare this UI to the supplied reference.",
-          "Extract timestamped issues from this recording."
+          "Audit this interface against its primary task.",
+          "Break this feature into independently testable changes.",
+          "Verify this patch and draft its release evidence."
         ]
       }
     }

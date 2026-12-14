@@ -32,9 +32,9 @@ assert.equal(claude.plugins[0].source, './')
 assert.deepEqual(codex.plugins[0].source, { source: 'local', path: './' })
 assert.equal(codex.plugins[0].policy.installation, 'AVAILABLE')
 
-const skills = ['lessons', 'match-reference', 'prototypes', 'rewrite', 'tweak-panel', 'video-notes']
 const dirs = readdirSync(fileURLToPath(new URL('skills/', root)), { withFileTypes: true })
-assert.deepEqual(dirs.filter(entry => entry.isDirectory()).map(entry => entry.name).sort(), skills)
+const skills = dirs.filter(entry => entry.isDirectory()).map(entry => entry.name).sort()
+assert.ok(skills.length > 0)
 const catalog = json('skills/index.json')
 assert.deepEqual(catalog.skills.map(entry => entry.name).sort(), skills)
 for (const { name, files, version } of catalog.skills) {
@@ -46,4 +46,4 @@ for (const { name, files, version } of catalog.skills) {
   assert.equal(frontmatter.match(/^name:\s*(\S+)$/m)?.[1], name)
   assert.match(frontmatter, /^description: +\S.+$/m)
 }
-console.log('OK: portable, Claude and Cursor manifests; Claude and Codex marketplaces; OpenCode catalog; 6 skills.')
+console.log('OK: portable, Claude and Cursor manifests; Claude and Codex marketplaces; OpenCode catalog; ' + skills.length + ' skills.')

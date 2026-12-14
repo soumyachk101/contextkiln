@@ -1,43 +1,85 @@
 {
   "skills": [
     {
+      "name": "art-direction",
+      "version": "1.1.0",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "change-slices",
+      "version": "1.1.0",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "design-audit",
+      "version": "1.1.0",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "feature-demo",
+      "version": "1.1.0",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
       "name": "lessons",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "match-reference",
-      "version": "1.0.0",
+      "version": "1.1.0",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "motion-review",
+      "version": "1.1.0",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "prototypes",
-      "version": "1.0.0",
+      "version": "1.1.0",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "release-evidence",
+      "version": "1.1.0",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "rewrite",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "tweak-panel",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "video-notes",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "files": [
         "SKILL.md"
       ]

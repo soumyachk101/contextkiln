@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const { method, samples, inputs } = JSON.parse(readFileSync(new URL('results.json', import.meta.url)));
 const fixed = value => Number(value.toFixed(2));
 const number = value => value.toLocaleString('en-US');
-const rowNames = { list: 'List six skills', one: 'Install one', all: 'Install all six' };
+const rowNames = { list: 'Discover skills', one: 'Install one', all: 'Install full pack' };
 
 function save(name, title, description, height, body) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="880" height="${height}" viewBox="0 0 880 ${height}" role="img" aria-labelledby="title desc">
@@ -88,8 +88,8 @@ function footprintChart() {
 <text class="value" x="850" y="${y + 6}">${number(bytes)} B</text>`;
   }
   body += `
-<text class="tick" x="30" y="346">Uncompressed files, including frontmatter. Not a token estimate.</text>`;
-  save('footprint', 'Portable skill files in bytes', description.join('. ') + '. Total: ' + total + ' bytes.', 373, body);
+<text class="tick" x="30" y="${100 + rows.length * 41}">Uncompressed files, including frontmatter. Not a token estimate.</text>`;
+  save('footprint', 'Portable skill files in bytes', description.join('. ') + '. Total: ' + total + ' bytes.', 126 + rows.length * 41, body);
 }
 
 timingChart();
