@@ -1,6 +1,6 @@
 // Generated from the version, field kits and skill files. Run node scripts/explorer-data.mjs.
 globalThis.ContextKilnCatalog = {
-  "version": "1.4.0",
+  "version": "1.4.1",
   "kits": [
     {
       "name": "debug",

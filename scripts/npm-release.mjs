@@ -87,6 +87,7 @@ export function checkPack(report, skills, version) {
   assert.ok(Array.isArray(skills) && skills.length > 0 && new Set(skills).size === skills.length)
   for (const name of skills) assert.match(name, /^[a-z]+(?:-[a-z]+)*$/)
   const files = [
+    'LICENSE',
     'README.md', 'package.json', 'npm-shrinkwrap.json', 'bin/contextkiln.mjs', 'docs/npm-cli.md',
     'field-kits.json', 'lib/install-command.js', 'skills/index.json',
     ...skills.map(name => 'skills/' + name + '/SKILL.md'),

@@ -82,6 +82,7 @@ test('packument request uses only the fixed public registry and refuses redirect
 test('pack report matches the canonical allowlist; unexpected files, paths and versions fail', () => {
   const files = [
     'README.md', 'package.json', 'npm-shrinkwrap.json', 'bin/contextkiln.mjs', 'docs/npm-cli.md',
+    'LICENSE',
     'field-kits.json', 'lib/install-command.js', 'skills/index.json', 'skills/bug-repro/SKILL.md',
   ].map(path => ({ path, mode: path.startsWith('bin/') ? 0o755 : 0o644 }))
   const report = { name: 'contextkiln', version: '1.3.1', filename: 'contextkiln-1.3.1.tgz', files }
@@ -90,7 +91,9 @@ test('pack report matches the canonical allowlist; unexpected files, paths and v
   assert.throws(() => checkPack([{ ...report, filename: '../contextkiln-1.3.1.tgz' }], ['bug-repro'], '1.3.1'))
   assert.throws(() => checkPack([{ ...report, version: '1.3.0' }], ['bug-repro'], '1.3.1'))
   assert.throws(() => checkPack([{ ...report, files: [...files, { path: '.npmrc' }] }], ['bug-repro'], '1.3.1'), /unexpected/)
-  assert.throws(() => checkPack([{ ...report, files: files.slice(1) }], ['bug-repro'], '1.3.1'), /missing/)
+  for (const missing of ['README.md', 'LICENSE']) {
+    assert.throws(() => checkPack([{ ...report, files: files.filter(file => file.path !== missing) }], ['bug-repro'], '1.3.1'), /missing/)
+  }
   assert.throws(() => checkPack([{ ...report, files: files.map(file => ({ ...file, mode: 0o644 })) }], ['bug-repro'], '1.3.1'))
 })
 

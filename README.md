@@ -7,7 +7,7 @@
 
 **30 skills, 10 field kits for coding agents.** Pick a single workflow or a set of three for the job at hand. Each skill lives in a readable Markdown file. Nothing runs in the background.
 
-[Workshop](#open-the-workshop) · [Install](#install) · [Field kits](#field-kits) · [Run a demo](#try-the-debug-kit) · [Skill index](#skill-index) · [Benchmark](#installer-benchmark)
+[Workshop](#open-the-workshop) · [Install](#install) · [Field kits](#field-kits) · [Run a demo](#try-the-debug-kit) · [Skill index](#skill-index) · [Benchmark](#installer-benchmark) · [License](#license)
 
 **New in 1.4.0:** [Data](#try-the-data-kit) catches skipped rows and repeated writes. [Pipeline](#data-and-delivery-pipelines) helps explain why a test, build or packaged command behaves differently outside your checkout.
 
@@ -29,13 +29,11 @@ npx contextkiln find keyboard
 npx contextkiln add debug --agent codex
 ```
 
-The CLI previews the files before it copies them. The **data** and **pipeline** kits require 1.4.0 or later. If `npx contextkiln --version` still shows 1.3.0, use a [1.4.0 checkout](docs/plugins.md#pin-a-revision) or [test the local archive](docs/npm-cli.md#verify-an-unpublished-build).
-
-Once npm has 1.4.0, install either new kit from your project folder:
+The CLI previews the files before it copies them. The **data** and **pipeline** kits are available starting with 1.4.0:
 
 ```sh
-npx contextkiln@1.4.0 add data --agent codex
-npx contextkiln@1.4.0 add pipeline --agent cursor
+npx contextkiln add data --agent codex
+npx contextkiln add pipeline --agent cursor
 ```
 
 **Install from GitHub instead.** These portable commands follow the default branch. Use just one install route per tool.
@@ -239,5 +237,9 @@ The same [Agent Skills](https://agentskills.io/specification) files power the po
 Video, screenshot comparison, and live UI controls need corresponding tool access. Every skill has a fallback. [See installation routes](docs/plugins.md) or use the optional [project brief](examples/project-brief.md) to carry context between sessions.
 
 [ContextKiln mark](assets/icon.png) · [Original kiln artwork](assets/kiln.webp)
+
+## License
+
+ContextKiln is available under the [MIT License](LICENSE). Third-party dependencies retain their own licenses.
 
 <sub>Independent workflows inspired by <a href="https://x.com/0xCodila/status/2132494572479541686">Codila’s illustrated recap</a>. Not an official product of the companies mentioned there.</sub>

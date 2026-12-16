@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "contextkiln",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "30 skills for coding agents: clarify a brief, reproduce a bug, verify a change and hand off the evidence.",
   "author": {
     "name": "Soumya Chakraborty"
