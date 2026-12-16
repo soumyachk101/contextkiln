@@ -179,3 +179,29 @@ test('data and pipeline skills are searchable and install as separate kits', t =
   assert.deepEqual(readdirSync(s.home), [])
   s.noNetwork()
 })
+
+test('agents lists every target advertised by the pinned Skills SDK without writing', async t => {
+  const s = sandbox(t)
+  const { getSupportedAgents } = await import('skills')
+  const result = s.run(['agents'])
+  assert.equal(result.status, 0, result.stderr)
+  const ids = [...result.stdout.matchAll(/^\s+\d+\. .+ \(([a-z-]+)\)(?: · project only)?$/gm)]
+    .map(match => match[1])
+  assert.deepEqual(ids.toSorted(), getSupportedAgents().map(editor => editor.id).toSorted())
+  assert.deepEqual(ids.slice(0, 6), ['claude-code', 'codex', 'cursor', 'opencode', 'kiro-cli', 'antigravity'])
+  s.clean()
+  s.noNetwork()
+})
+
+test('add accepts a new canonical editor and a known alias but never writes into the home', t => {
+  const s = sandbox(t)
+  for (const [id, dir] of [['grok', '.grok'], ['claude', '.claude']]) {
+    const result = s.run(['add', 'bug-repro', '--agent', id, '--yes'])
+    assert.equal(result.status, 0, result.stderr)
+    assert.deepEqual(readFileSync(join(s.project, dir, 'skills', 'bug-repro', 'SKILL.md')),
+      readFileSync(file('skills/bug-repro/SKILL.md')))
+  }
+  assert.deepEqual(readdirSync(s.project).sort(), ['.claude', '.grok'])
+  assert.deepEqual(readdirSync(s.home), [])
+  s.noNetwork()
+})

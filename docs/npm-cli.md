@@ -1,6 +1,6 @@
 # Standalone CLI
 
-This CLI and the [portable Skills CLI route](plugins.md) are separate. The standalone package bundles ContextKiln's skill files and uses Skills 1.11.0 to copy them into an editor's project folder. You don't need a GitHub account or a token to install the bundled skills. Installing the npm package itself may need npm registry access; using `list` and `find` after installation does not.
+This CLI and the [portable Skills CLI route](plugins.md) are separate. The standalone package bundles ContextKiln's skill files and uses the Skills 1.11.0 registry to offer editor and CLI targets. It copies only the bundled instructions to the selected skill directories. You don't need a GitHub account or a token to install the bundled skills. Installing the npm package itself may need npm registry access; using `list` and `find` after installation does not.
 
 ## Verify an unpublished build
 
@@ -23,7 +23,18 @@ npm exec --package /absolute/path/to/contextkiln-1.4.1.tgz -- contextkiln add da
 npm exec --package /absolute/path/to/contextkiln-1.4.1.tgz -- contextkiln add pipeline --agent cursor
 ```
 
-Use `--yes` only after reviewing a project-scoped install that you intend to approve. Without it, type `install` when prompted or press Enter to cancel. The picker is only offered in an interactive terminal. In a pipe or script, running with no arguments prints help and makes no changes.
+Use `--yes` only after reviewing a project-scoped install that you intend to approve. It never approves a global install. The picker requires an interactive terminal. In a pipe or script, running with no arguments prints help and makes no changes.
+
+## Choose your editors
+
+The picker here describes this source version. If your published npm version does not recognize `agents`, use the local tarball instructions above.
+
+Run `npx contextkiln` and choose a skill or kit. The picker shows six common targets first. Type `?` for every target in Skills 1.11.0 or search with a prefix like `/gemini`. Enter individual IDs or comma-separated choices, for example `claude-code, codex, gemini-cli`. Use `npx contextkiln agents` for the full list without starting an install.
+
+- **Project (default):** Press Enter at the scope prompt to write inside the current project. The picker previews each file, then asks you to type `install`. In scripts, use `contextkiln add <skill-or-kit> --agent <id>` for a single target.
+- **Global:** Type `global` at the scope prompt. The picker previews the selected paths in your home, then requires a separate `install global` confirmation. Some targets are project-only. Custom SDK paths outside your home are refused.
+
+Press Enter at confirmation to cancel. Editors sharing a destination receive one copy per skill. Installing the npm CLI globally only puts the command on your PATH; it does not copy skills.
 
 ## Use after registry publication
 
@@ -46,6 +57,6 @@ npx contextkiln add pipeline --agent cursor
 
 The `data` kit checks imports, batch restarts and record differences. The `pipeline` kit covers test flakiness, build drift and package contents. You can also request an individual member such as `package-surface` instead of the full kit.
 
-The CLI copies the selected files into the project's skill directory. It refuses to replace an existing selected skill or follow an existing symlink/junction along the project install path. It does not write a lockfile or edit the project's `.gitignore`. Some supported editors read the same shared `.agents/skills` folder. This mode does not modify global editor settings or install native plugins. Keep using the portable route if you need its lockfile or other install behavior.
+The CLI does not replace existing skills, follow symlinks or junctions in the destination, edit editor configuration, or write a lockfile or `.gitignore`. It copies the selected `SKILL.md` files without starting an editor. A target being listed does not mean its editor is installed or has been tested. A disk or permission error can stop copying after some files have been written. Use the portable route if you need its lockfile or other install behavior.
 
 The npm package includes the [MIT License](../LICENSE) starting with version 1.4.1. Dependencies retain their own licenses.
