@@ -21,9 +21,10 @@ Try **Resilience** for a feature that has to handle slow requests, offline edits
 
 ## Install
 
-From a project folder with Node.js 22.20+, use the [standalone npm CLI](docs/npm-cli.md) to browse the published package:
+From a project folder with Node.js 22.20+, use the [standalone npm CLI](docs/npm-cli.md) to browse and choose an editor:
 
 ```sh
+npx contextkiln
 npx contextkiln list
 npx contextkiln find keyboard
 npx contextkiln add debug --agent codex

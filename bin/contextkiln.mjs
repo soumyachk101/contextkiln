@@ -1,26 +1,36 @@
 #!/usr/bin/env node
-import { lstatSync, readFileSync, realpathSync } from 'node:fs'
+import { lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { isAbsolute, parse, relative, resolve, sep } from 'node:path'
+import { isAbsolute, join, parse, relative, resolve, sep } from 'node:path'
 import { createInterface } from 'node:readline/promises'
-import { fileURLToPath } from 'node:url'
 import commands from '../lib/install-command.js'
 
-const root = fileURLToPath(new URL('../', import.meta.url))
 const json = file => JSON.parse(readFileSync(new URL('../' + file, import.meta.url), 'utf8'))
 const version = json('package.json').version
 const kits = json('field-kits.json')
 const pins = json('skills/index.json')
 const validSlug = /^[a-z]+(?:-[a-z]+)*$/
-const skills = new Map(pins.skills.map(({ name, version: skillVersion }) => {
-  if (!validSlug.test(name) || skillVersion !== version) throw Error('Packaged skill catalog is inconsistent.')
+const skills = new Map(pins.skills.map(({ name, version: skillVersion, files }) => {
+  if (!validSlug.test(name) || skillVersion !== version || files?.length !== 1 || files[0] !== 'SKILL.md') {
+    throw Error('Packaged skill catalog is inconsistent.')
+  }
   const file = readFileSync(new URL('../skills/' + name + '/SKILL.md', import.meta.url), 'utf8')
   const description = file.match(/^description: +(.+)$/m)?.[1]?.trim()
   if (!description) throw Error('Missing skill description: ' + name)
   return [name, description]
 }))
-const agents = commands.agents
-const editorNames = ['Claude Code', 'Codex', 'Cursor', 'OpenCode', 'Kiro CLI', 'Antigravity']
+const quickPicks = commands.agents
+const aliases = new Map([
+  ['claude', 'claude-code'], ['copilot', 'github-copilot'], ['gemini', 'gemini-cli'],
+  ['kiro', 'kiro-cli'], ['qwen', 'qwen-code'],
+])
+async function catalog() {
+  const { getSupportedAgents } = await import('skills')
+  const byId = new Map(getSupportedAgents().map(target => [target.id, target]))
+  return [...quickPicks.map(id => byId.get(id)), ...[...byId.values()]
+    .filter(target => !quickPicks.includes(target.id))
+    .sort((a, b) => a.name.localeCompare(b.name, 'en'))].filter(Boolean)
+}
 const interactive = Boolean(process.stdin.isTTY && process.stdout.isTTY)
 
 function help() {
@@ -29,14 +39,14 @@ function help() {
 Usage
   contextkiln                        Pick a skill or kit interactively
   contextkiln list                   List skills and kits
+  contextkiln agents                 List supported editor and CLI targets
   contextkiln find <words>           Search skill names and descriptions
   contextkiln add <skill-or-kit> --agent <target> [--yes]
   contextkiln --help | --version
 
-Targets: ${agents.join(', ')}
-Use from a project directory. Add previews the files and asks for approval.
-Use --yes only to approve the displayed project-scoped copy noninteractively.
-Nothing is installed by list, find, help, or opening the picker.`)
+Add writes to the current project only. Use --yes only to approve a reviewed project copy.
+For several targets or a global install in your home directory, use the interactive picker.
+Nothing is installed by agents, list, find, help, or opening the picker.`)
 }
 
 function list() {
@@ -67,12 +77,17 @@ function addArgs(args) {
   return { names: selection(name), agent, yes }
 }
 
-function projectRoot() {
-  const cwd = realpathSync(process.cwd())
-  if (cwd === parse(cwd).root || !relative(realpathSync(homedir()), cwd)) {
+function scopedRoot(scope) {
+  const home = homedir()
+  if (!isAbsolute(home)) throw Error('Could not identify an absolute home directory.')
+  const homeRoot = realpathSync(home)
+  if (scope === 'global' && !lstatSync(home).isDirectory()) throw Error('Refusing a non-directory or linked home path.')
+  const root = scope === 'global' ? homeRoot : process.cwd()
+  const base = realpathSync(root)
+  if (base === parse(base).root || (scope === 'project' && base === homeRoot)) {
     throw Error('Open a project folder first. Refusing to install in your home directory or a drive root.')
   }
-  return cwd
+  return { base, homeRoot: resolve(home) }
 }
 
 function pathInfo(path) {
@@ -81,29 +96,86 @@ function pathInfo(path) {
   }
 }
 
-function safeDirectory(cwd, folder) {
-  const full = resolve(cwd, folder)
-  const path = relative(cwd, full)
-  if (!path || isAbsolute(path) || path === '..' || path.startsWith('..' + sep) || resolve(cwd, path) !== full) {
-    throw Error('The editor returned an invalid project skills directory.')
+function inside(base, target) {
+  const part = relative(base, target)
+  return Boolean(part && !isAbsolute(part) && part !== '..' && !part.startsWith('..' + sep))
+}
+
+function safeDirectory(base, folder, create = false, scopeLabel = 'project') {
+  if (!lstatSync(base).isDirectory() || realpathSync(base) !== base) {
+    throw Error('The install root changed while ContextKiln was running.')
   }
-  let prefix = cwd
-  for (const part of path.split(sep)) {
+  const full = resolve(base, folder)
+  if (!inside(base, full)) throw Error('Invalid skills directory.')
+  let prefix = base
+  for (const part of relative(base, full).split(sep)) {
     prefix = resolve(prefix, part)
-    const info = pathInfo(prefix)
-    if (info && (info.isSymbolicLink() || !info.isDirectory())) {
-      throw Error('Refusing to follow or replace a non-directory project path: ' + relative(cwd, prefix))
+    let entry = pathInfo(prefix)
+    if (!entry && create) {
+      try { mkdirSync(prefix) } catch (error) {
+        if (error.code !== 'EEXIST') throw error
+      }
+      entry = lstatSync(prefix)
+    }
+    if (entry && !entry.isDirectory()) {
+      throw Error('Refusing to follow or replace a non-directory ' + scopeLabel + ' path: ' + relative(base, prefix))
     }
   }
   return full
 }
 
-function verifyDestinations(cwd, target, names) {
-  for (const folder of new Set(['.agents/skills', target.projectSkillsDir])) {
-    const dir = safeDirectory(cwd, folder)
+function findTarget(input, targets, numbers = false) {
+  const word = input.trim().toLowerCase().replace(/[ _]+/g, '-')
+  if (numbers && /^[1-9]\d*$/.test(word)) return targets[Number(word) - 1]
+  return targets.find(({ id }) => id === (aliases.get(word) ?? word))
+}
+
+function showTargets(targets, visible = targets) {
+  for (const target of visible) {
+    const suffix = target.globalSkillsDir ? '' : ' · project only'
+    console.log('  ' + (targets.indexOf(target) + 1) + '. ' + target.name + ' (' + target.id + ')' + suffix)
+  }
+}
+
+function planCopy(targets, names, scope) {
+  const { base, homeRoot } = scopedRoot(scope)
+  const dirs = new Map()
+  for (const target of targets) {
+    let folder = target.projectSkillsDir
+    if (scope === 'global') {
+      if (!target.globalSkillsDir) throw Error(target.name + ' is project only.')
+      if (!isAbsolute(target.globalSkillsDir) || !inside(homeRoot, target.globalSkillsDir)) {
+        throw Error(target.name + ' has a skills path outside your home directory. Nothing was copied.')
+      }
+      folder = relative(homeRoot, target.globalSkillsDir)
+    } else if (!folder || isAbsolute(folder)) {
+      throw Error('Invalid project skills directory for ' + target.name)
+    }
+    // Only paths from the pinned registry are accepted. Reject traversal and
+    // special path segments even when a user-provided SDK override is present.
+    if (folder.split(/[\\/]/).some(part =>
+      !part || part === '.' || part === '..' || /[<>:"|?*\x00-\x1f]/.test(part) ||
+      (process.platform === 'win32' && (/[ .]$/.test(part) || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(part))))) {
+      throw Error('Invalid skills directory for ' + target.name)
+    }
+    const dir = safeDirectory(base, folder, false, scope)
+    const key = process.platform === 'win32' ? dir.toLowerCase() : dir
+    if (!dirs.has(key)) dirs.set(key, { dir, names, targets: [] })
+    dirs.get(key).targets.push(target.name)
+  }
+  return { base, entries: [...dirs.values()], scope, names }
+}
+
+function checkDestinations(plan) {
+  const { base, entries, scope, names } = plan
+  const folders = new Set(entries.map(entry => entry.dir))
+  // Refuse to duplicate a skill already visible in the conventional shared
+  // directory, even if the selected editor has its own skills directory.
+  folders.add(resolve(base, '.agents/skills'))
+  for (const folder of folders) {
+    const dir = safeDirectory(base, folder, false, scope)
     for (const name of names) {
-      const path = resolve(dir, name)
-      if (pathInfo(path)) throw Error('Existing skill left unchanged: ' + relative(cwd, path))
+      if (pathInfo(join(dir, name))) throw Error('Existing skill left unchanged: ' + join(dir, name))
     }
   }
 }
@@ -120,39 +192,76 @@ async function approve(prompt, signal) {
   }
 }
 
-async function add({ names, agent, yes }, signal, rl) {
-  if (!agents.includes(agent)) throw Error('Choose one editor with --agent: ' + agents.join(', '))
-  const cwd = projectRoot()
-  const { getSupportedAgents, installSkills } = await import('skills')
-  const target = getSupportedAgents().find(editor => editor.id === agent)
-  if (!target) throw Error('The bundled installer does not support that editor.')
-  verifyDestinations(cwd, target, names)
-
-  console.log(`Project: ${cwd}\nEditor: ${editorNames[agents.indexOf(agent)]} (${agent})\nCopy to: ${target.projectSkillsDir}\n` +
-    names.map(name => '  ' + name).join('\n'))
-  if (target.universal) console.log('This editor uses the shared project skills folder.')
+async function add({ names, targets, scope = 'project', yes }, signal, rl) {
+  const plan = planCopy(targets, names, scope)
+  checkDestinations(plan)
+  const label = scope === 'global' ? 'Global (home)' : 'Project'
+  console.log(label + ': ' + plan.base)
+  for (const { dir, names, targets } of plan.entries) {
+    console.log('Editors: ' + targets.join(', ') + '\nCopy to: ' + dir)
+    if (targets.length > 1) console.log('Shared skills folder; one copy per skill.')
+    for (const name of names) console.log('  ' + join(dir, name, 'SKILL.md'))
+  }
   if (!yes) {
     if (!interactive) throw Error('No files were changed. Review the selection and rerun with --yes to approve.')
-    const question = async (prompt, opts) => (await prompt.question('Type install to approve, or press Enter to cancel: ', { signal: opts })).trim() === 'install'
+    const keyword = scope === 'global' ? 'install global' : 'install'
+    const question = async (prompt, opts) =>
+      (await prompt.question('Type ' + keyword + ' to approve, or press Enter to cancel: ', { signal: opts })).trim() === keyword
     const accepted = rl ? await question(rl, signal) : await approve(question, signal)
     if (!accepted) { console.log('Cancelled. No files were changed.'); return }
+  } else if (scope === 'global') {
+    throw Error('Global installs require interactive approval.')
   }
   if (signal.aborted) return
-  verifyDestinations(cwd, target, names)
-  const result = await installSkills(root, {
-    cwd, signal, skills: names, agents: [agent], scope: 'project', mode: 'copy',
-    lockfile: false, gitignore: false, telemetry: false, symlinks: 'reject', duplicates: 'error',
-    config: { agents: { include: [agent] }, telemetry: false },
-  })
-  for (const item of result.installed) console.log('Copied ' + item.skill + ' → ' + relative(cwd, item.path))
-  const installed = result.installed.map(item => item.skill).sort()
-  if (result.failed.length || result.skipped.length ||
-      installed.length !== names.length || !installed.every((name, i) => name === names.toSorted()[i])) {
-    for (const row of result.failed) console.error(row.skill + ': ' + row.message)
-    for (const row of result.skipped) console.error(row.skill + ': ' + row.reason)
-    throw Error('Not all selected skills were installed. Check the reported copies before retrying.')
+  checkDestinations(plan)
+  // ContextKiln packages one Markdown file per skill. Copy it exclusively so
+  // a directory or file created since the preview is never replaced.
+  for (const { dir, names } of plan.entries) {
+    safeDirectory(plan.base, dir, true, scope)
+    for (const name of names) {
+      const dest = join(dir, name)
+      mkdirSync(dest)
+      safeDirectory(plan.base, dest, false, scope)
+      const file = join(dest, 'SKILL.md')
+      const source = new URL('../skills/' + name + '/SKILL.md', import.meta.url)
+      writeFileSync(file, readFileSync(source), { flag: 'wx' })
+      console.log('Copied ' + name + ' → ' + file)
+    }
   }
-  console.log('Open a new editor session in this project to use the skills.')
+  console.log('Open a new session in the selected editor or CLI to use the skills.')
+}
+
+async function chooseTargets(rl, signal) {
+  const targets = await catalog()
+  console.log('\nChoose by number or editor ID. Separate multiple choices with commas.')
+  console.log('Type ? to see all ' + targets.length + ' targets or /word to search.')
+  showTargets(targets, targets.slice(0, quickPicks.length))
+  while (true) {
+    const input = (await rl.question('Editors (Enter to cancel): ', { signal })).trim()
+    if (!input) return null
+    if (input === '?') { showTargets(targets); continue }
+    if (input.startsWith('/')) {
+      const terms = input.slice(1).toLowerCase().trim().split(/\s+/)
+      const matches = targets.filter(({ name, id }) => terms.every(term =>
+        (name + ' ' + id).toLowerCase().includes(term)))
+      if (matches.length) showTargets(targets, matches)
+      else console.log('No matching editors.')
+      continue
+    }
+    const selected = input.split(',').map(item => findTarget(item, targets, true))
+    if (selected.every(Boolean)) return [...new Set(selected)]
+    console.log('At least one choice is unknown. Use listed numbers or IDs; no wildcard selection.')
+  }
+}
+
+async function chooseScope(rl, signal) {
+  while (true) {
+    const choice = (await rl.question(
+      'Scope (Enter = project, global = home, q = cancel): ', { signal })).trim().toLowerCase()
+    if (!choice || choice === 'project') return 'project'
+    if (choice === 'global') return 'global'
+    if (choice === 'q') return null
+  }
 }
 
 async function picker(signal) {
@@ -168,15 +277,11 @@ async function picker(signal) {
       const name = /^[1-9]\d*$/.test(input) ? kits[Number(input) - 1]?.name : input
       try { names = selection(name) } catch (error) { console.log(error.message) }
     }
-    for (const [i, name] of editorNames.entries()) console.log(`  ${i + 1}. ${name} (${agents[i]})`)
-    let agent
-    while (!agent) {
-      const input = (await rl.question('Editor (Enter to cancel): ', { signal })).trim()
-      if (!input) { console.log('Cancelled.'); return }
-      agent = /^[1-9]\d*$/.test(input) ? agents[Number(input) - 1] : agents.find(item => item === input)
-      if (!agent) console.log('Choose an editor number or target name.')
-    }
-    await add({ names, agent }, signal, rl)
+    const targets = await chooseTargets(rl, signal)
+    if (!targets) { console.log('Cancelled.'); return }
+    const scope = await chooseScope(rl, signal)
+    if (!scope) { console.log('Cancelled.'); return }
+    await add({ names, targets, scope }, signal, rl)
   }, signal)
 }
 
@@ -186,7 +291,18 @@ async function run(args, signal) {
   if ((!verb || verb === '--help' || verb === '-h' || verb === 'help') && !rest.length) return help()
   if ((verb === '--version' || verb === '-v') && !rest.length) { console.log(version); return }
   if (verb === 'list' && !rest.length) return list()
-  if (verb === 'add') return add(addArgs(rest), signal)
+  if (verb === 'agents' && !rest.length) {
+    const targets = await catalog()
+    console.log('Editor targets (' + targets.length + ')')
+    showTargets(targets)
+    return
+  }
+  if (verb === 'add') {
+    const { names, agent, yes } = addArgs(rest)
+    const target = agent && findTarget(agent, await catalog())
+    if (!target) throw Error('Choose an editor with --agent. Run contextkiln agents for the list.')
+    return add({ names, targets: [target], yes }, signal)
+  }
   if (verb === 'find' && rest.length && !rest.some(word => word.startsWith('-'))) {
     const terms = rest.join(' ').toLowerCase().trim().split(/\s+/).filter(Boolean)
     if (!terms.length) throw Error('Enter search terms, for example: contextkiln find keyboard')
