@@ -1,7 +1,7 @@
 {
   "name": "contextkiln",
-  "version": "1.1.0",
-  "description": "Twelve workflows for product design, motion, scoped engineering changes, and reproducible release evidence.",
+  "version": "1.2.0",
+  "description": "18 skills for coding agents: turn feedback into a brief, reproduce a bug, test a change and show the result.",
   "author": {
     "name": "Soumya Chakraborty"
   },

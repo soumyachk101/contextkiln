@@ -7,10 +7,10 @@
     {
       "name": "contextkiln",
       "source": "./",
-      "description": "Twelve workflows for product design, motion, scoped engineering changes, and reproducible release evidence."
+      "description": "18 skills for coding agents: turn feedback into a brief, reproduce a bug, test a change and show the result."
     }
   ],
   "metadata": {
-    "description": "Twelve skills for designing, building and verifying software changes."
+    "description": "ContextKiln skills for designing, building and verifying software changes."
   }
 }
