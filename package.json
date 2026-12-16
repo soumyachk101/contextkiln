@@ -1,0 +1,44 @@
+{
+  "name": "contextkiln",
+  "version": "1.3.0",
+  "description": "Browse and install ContextKiln’s portable coding-agent skills and field kits.",
+  "bin": {
+    "contextkiln": "bin/contextkiln.mjs"
+  },
+  "type": "commonjs",
+  "files": [
+    "bin/contextkiln.mjs",
+    "field-kits.json",
+    "lib/install-command.js",
+    "skills/index.json",
+    "skills/*/SKILL.md",
+    "docs/npm-cli.md",
+    "npm-shrinkwrap.json"
+  ],
+  "engines": {
+    "node": ">=22.20.0"
+  },
+  "scripts": {
+    "test": "node --test scripts/kiln.test.mjs tests/contextkiln-cli.test.mjs"
+  },
+  "dependencies": {
+    "skills": "1.11.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/soumyachk101/contextkiln.git"
+  },
+  "homepage": "https://github.com/soumyachk101/contextkiln",
+  "bugs": {
+    "url": "https://github.com/soumyachk101/contextkiln/issues"
+  },
+  "author": "Soumya Chakraborty",
+  "license": "UNLICENSED",
+  "keywords": [
+    "agent-skills",
+    "coding-agents",
+    "codex",
+    "claude-code",
+    "skills"
+  ]
+}

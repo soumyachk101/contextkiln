@@ -1,0 +1,154 @@
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { lstatSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
+
+const base = new URL('../', import.meta.url)
+const file = path => fileURLToPath(new URL(path, base))
+const meta = JSON.parse(readFileSync(file('package.json')))
+const catalog = JSON.parse(readFileSync(file('skills/index.json')))
+const names = ['bug-repro', 'release-evidence', 'test-matrix']
+const kit = JSON.parse(readFileSync(file('field-kits.json'))).find(item => item.name === 'debug')
+
+function sandbox(t) {
+  const root = mkdtempSync(join(tmpdir(), 'contextkiln-cli-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const project = join(root, 'target project')
+  const home = join(root, 'test home')
+  mkdirSync(project)
+  mkdirSync(home)
+  const fetchMark = join(root, 'unexpected-fetch')
+  const offline = join(root, 'assert-bundled.mjs')
+  writeFileSync(offline, "import { writeFileSync } from 'node:fs'; globalThis.fetch = () => { writeFileSync(process.env.FETCH_MARK, 'network'); throw Error('Unexpected fetch'); };\n")
+  return {
+    project, home, root,
+    run(args, cwd = project) {
+      return spawnSync(process.execPath, ['--import', offline, file('bin/contextkiln.mjs'), ...args], {
+        cwd, encoding: 'utf8', timeout: 15000,
+        env: { ...process.env, HOME: home, USERPROFILE: home, XDG_CONFIG_HOME: join(home, '.config'),
+          FETCH_MARK: fetchMark, CI: '1', NO_COLOR: '1', DO_NOT_TRACK: '1' },
+      })
+    },
+    clean() {
+      assert.deepEqual(readdirSync(project), [])
+      assert.deepEqual(readdirSync(home), [])
+    },
+    noNetwork() {
+      assert.throws(() => lstatSync(fetchMark), { code: 'ENOENT' })
+    },
+  }
+}
+
+test('noninteractive no args, help, version, list, and find do not write', t => {
+  const s = sandbox(t)
+  for (const args of [[], ['--help']]) {
+    const r = s.run(args)
+    assert.equal(r.status, 0, r.stderr)
+    assert.match(r.stdout, /Pick a skill or kit interactively/)
+  }
+  assert.equal(s.run(['--version']).stdout.trim(), meta.version)
+  const index = s.run(['list'])
+  assert.equal(index.status, 0, index.stderr)
+  assert.match(index.stdout, /Field kits \(8\)/)
+  assert.match(index.stdout, /Individual skills \(24\)/)
+  for (const row of catalog.skills) assert.ok(index.stdout.includes('  ' + row.name + ' — '))
+  const r = s.run(['find', 'STATE', 'disappearing'])
+  assert.equal(r.status, 0, r.stderr)
+  assert.match(r.stdout, /bug-repro/)
+  assert.doesNotMatch(r.stdout, /release-evidence/)
+  assert.equal(s.run(['find', 'not-a-skill']).stdout.trim(), 'No matching skills.')
+  s.clean()
+  s.noNetwork()
+})
+
+test('unreviewed noninteractive add is only a preview, including when install config asks for global', t => {
+  const s = sandbox(t)
+  writeFileSync(join(s.project, 'skills.config.yaml'), 'scope: global\nmode: symlink\ngitignore: always\n')
+  const r = s.run(['add', 'debug', '--agent', 'codex'])
+  assert.equal(r.status, 1)
+  for (const name of kit.skills) assert.ok(r.stdout.includes(name))
+  assert.match(r.stderr, /No files were changed/)
+  assert.deepEqual(readdirSync(s.project), ['skills.config.yaml'])
+  assert.deepEqual(readdirSync(s.home), [])
+  s.noNetwork()
+})
+
+test('unsafe flags, unknown selection, omitted target, and home scope fail closed', t => {
+  const s = sandbox(t)
+  for (const args of [
+    ['install', 'debug', '--yes'],
+    ['add', '../debug', '--agent', 'codex', '--yes'],
+    ['add', 'unknown', '--agent', 'codex', '--yes'],
+    ['add', 'debug', '--yes'],
+    ['add', 'debug', '--agent', '*', '--yes'],
+    ['add', 'debug', '--agent', 'codex', '--global', '--yes'],
+    ['add', 'debug', '--agent', 'codex', '--agent', 'cursor', '--yes'],
+  ]) assert.equal(s.run(args).status, 1, args.join(' '))
+  const r = s.run(['add', 'debug', '--agent', 'codex', '--yes'], s.home)
+  assert.equal(r.status, 1, r.stderr)
+  assert.match(r.stderr, /home directory/)
+  s.clean()
+  s.noNetwork()
+})
+
+test('confirmed debug kit copies exact bundled files without installer configuration, lock or gitignore changes', t => {
+  const s = sandbox(t)
+  const original = '.env\n'
+  const config = 'scope: global\nmode: symlink\nlockfile: true\ngitignore: always\n'
+  writeFileSync(join(s.project, '.gitignore'), original)
+  writeFileSync(join(s.project, 'skills.config.yaml'), config)
+  const r = s.run(['add', 'debug', '--agent', 'codex', '--yes'])
+  assert.equal(r.status, 0, r.stderr || r.stdout)
+  const disk = join(s.project, '.agents', 'skills')
+  assert.deepEqual(readdirSync(disk).sort(), names)
+  for (const name of names) {
+    const actual = join(disk, name, 'SKILL.md')
+    assert.equal(lstatSync(actual).isSymbolicLink(), false)
+    assert.deepEqual(readFileSync(actual), readFileSync(file('skills/' + name + '/SKILL.md')))
+  }
+  assert.deepEqual(readdirSync(s.project).sort(), ['.agents', '.gitignore', 'skills.config.yaml'])
+  assert.equal(readFileSync(join(s.project, '.gitignore'), 'utf8'), original)
+  assert.equal(readFileSync(join(s.project, 'skills.config.yaml'), 'utf8'), config)
+  assert.deepEqual(readdirSync(s.home), [])
+  s.noNetwork()
+})
+
+test('single skill copies for a non-universal editor without touching the home folder', t => {
+  const s = sandbox(t)
+  const r = s.run(['add', 'keyboard-path', '--agent', 'claude-code', '--yes'])
+  assert.equal(r.status, 0, r.stderr || r.stdout)
+  const dest = join(s.project, '.claude', 'skills', 'keyboard-path', 'SKILL.md')
+  assert.equal(lstatSync(dest).isSymbolicLink(), false)
+  assert.deepEqual(readFileSync(dest), readFileSync(file('skills/keyboard-path/SKILL.md')))
+  assert.deepEqual(readdirSync(s.home), [])
+  s.noNetwork()
+})
+
+test('a name collision leaves existing files unchanged and does not copy the rest of a kit', t => {
+  const s = sandbox(t)
+  const folder = join(s.project, '.agents', 'skills', 'bug-repro')
+  mkdirSync(folder, { recursive: true })
+  const owned = join(folder, 'SKILL.md')
+  writeFileSync(owned, 'Project-owned skill stays intact.\n')
+  const r = s.run(['add', 'debug', '--agent', 'codex', '--yes'])
+  assert.equal(r.status, 1, r.stdout)
+  assert.match(r.stderr, /Existing skill left unchanged/)
+  assert.deepEqual(readdirSync(join(s.project, '.agents', 'skills')), ['bug-repro'])
+  assert.equal(readFileSync(owned, 'utf8'), 'Project-owned skill stays intact.\n')
+  s.noNetwork()
+})
+
+test('a project skill path linked outside the project is rejected before copying', t => {
+  const s = sandbox(t)
+  const outside = join(s.root, 'outside')
+  mkdirSync(outside)
+  symlinkSync(outside, join(s.project, '.agents'), process.platform === 'win32' ? 'junction' : 'dir')
+  const r = s.run(['add', 'debug', '--agent', 'codex', '--yes'])
+  assert.equal(r.status, 1, r.stdout)
+  assert.match(r.stderr, /non-directory project path/)
+  assert.deepEqual(readdirSync(outside), [])
+  s.noNetwork()
+})

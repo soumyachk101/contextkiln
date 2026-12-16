@@ -35,7 +35,7 @@ Or pick just one skill:
 npx skills@1.11.0 add soumyachk101/contextkiln --skill keyboard-path -a cursor
 ```
 
-[Pin a revision or install from a checkout](docs/plugins.md#pin-a-revision) · [Native plugin commands](docs/plugins.md#claude-code)
+[Pin a revision or install from a checkout](docs/plugins.md#pin-a-revision) · [Native plugin commands](docs/plugins.md#claude-code) · [Standalone CLI source preview](docs/npm-cli.md)
 
 <details>
 <summary>Browse the catalog or install across all six target agents</summary>
