@@ -5,11 +5,59 @@
   <img src="assets/cover.svg" width="880" alt="Make the work checkable. ContextKiln: 30 skills, 10 field kits." />
 </picture>
 
-**30 skills, 10 field kits for coding agents.** Pick a single workflow or a set of three for the job at hand. Each skill lives in a readable Markdown file. Nothing runs in the background.
+**30 skills and 10 field kits for Claude Code, Codex, Cursor, OpenCode, Kiro CLI, Antigravity, and other supported tools.**
 
-[Workshop](#open-the-workshop) · [Install](#install) · [Field kits](#field-kits) · [Run a demo](#try-the-debug-kit) · [Skill index](#skill-index) · [Benchmark](#installer-benchmark) · [License](#license)
+Give your coding agent a way to handle a job you can check: reproduce a bug, replay an interrupted backfill, or inspect the files users actually receive. Each skill is a readable Markdown instruction file. Installing one does not run it.
 
-**New in 1.4.0:** [Data](#try-the-data-kit) catches skipped rows and repeated writes. [Pipeline](#data-and-delivery-pipelines) helps explain why a test, build or packaged command behaves differently outside your checkout.
+[Install](#install) · [Field kits](#field-kits) · [Try a runnable example](#try-the-data-kit) · [Offline Workshop](#open-the-workshop) · [Skill index](#skill-index) · [Benchmarks](#installer-benchmark) · [MIT License](#license)
+
+## Install
+
+### Start in a project
+
+With Node.js 22.20 or later, open a terminal in your project and run:
+
+```sh
+npx contextkiln@1.4.1
+```
+
+**Choose a skill or kit → choose your editor → review the files → type `install`.** The published picker copies to the current project only. It offers Claude Code, Codex, Cursor, OpenCode, Kiro CLI, and Antigravity.
+
+Try **Data** for imports and backfills, **Pipeline** for flaky tests and build differences, or **Debug** when you need a small reproduction. After installing, open a new session in your editor and ask for a skill by name, for example:
+
+> Use backfill-replay. Show me which rows this job can skip if it stops after a write but before saving its checkpoint. Don't change the database.
+
+Already know which tool you want? Here's one direct example; use the picker if you don't want to specify an editor:
+
+```sh
+npx contextkiln@1.4.1 add backfill-replay --agent codex
+```
+
+### Install from GitHub, with a project or global scope
+
+No need to put an editor name in the command. The **Skills CLI** is a separate installer; it reads the skills from GitHub and lets you choose what to install.
+
+| What you want | Run |
+| --- | --- |
+| Skills in one project | `npx skills@1.11.0 add soumyachk101/contextkiln` |
+| Skills for your user account, across projects | `npx skills@1.11.0 add soumyachk101/contextkiln --global` |
+
+Use one installation route per editor to avoid duplicate skills. Installing the **ContextKiln CLI itself** with `npm install -g contextkiln@1.4.1` makes the command available everywhere; it does not install global skills.
+
+<details>
+<summary>Preview the expanded picker from GitHub source</summary>
+
+The next picker is **merged on GitHub, not included in npm 1.4.1**. It can search 79 SDK targets, choose several editors, and preview both Project and Global destinations. To try that exact source:
+
+```sh
+npx --package=github:soumyachk101/contextkiln#5ea4ddb6d4c0b37401d64f8f115ae9fc9a5ed836 -- contextkiln
+```
+
+At the editor prompt, use `?` for the full list, `/gemini` to search, or comma-separated numbers or IDs to choose multiple targets. Project is the default. Global copies require a separate `install global` confirmation. The catalog comes from the pinned installer SDK; not every native app has been tested.
+
+</details>
+
+[Npm package](https://www.npmjs.com/package/contextkiln/v/1.4.1) · [CLI reference](docs/npm-cli.md) · [Pin a revision or use a local checkout](docs/plugins.md#pin-a-revision) · [Native plugin setup](docs/plugins.md#claude-code)
 
 ## Open the Workshop
 
@@ -18,54 +66,6 @@ Open [explorer/index.html](explorer/index.html) from a local checkout or extract
 Try **Resilience** for a feature that has to handle slow requests, offline edits and longer translated labels. Replace one skill with **keyboard-path** to focus on how users recover from an error. Copied commands are project-scoped; the page does not run them.
 
 [Workshop guide](explorer/README.md)
-
-## Install
-
-From a project folder with Node.js 22.20+, use the [standalone npm CLI](docs/npm-cli.md) to browse and choose an editor:
-
-```sh
-npx contextkiln
-npx contextkiln list
-npx contextkiln find keyboard
-npx contextkiln add debug --agent codex
-```
-
-The CLI previews the files before it copies them. The **data** and **pipeline** kits are available starting with 1.4.0:
-
-```sh
-npx contextkiln add data --agent codex
-npx contextkiln add pipeline --agent cursor
-```
-
-**Install from GitHub instead.** These portable commands follow the default branch. Use just one install route per tool.
-
-Search results keep coming back after you hit Reset? Start with the **debug** kit:
-
-```sh
-npx skills@1.11.0 add soumyachk101/contextkiln --skill bug-repro test-matrix release-evidence -a codex
-```
-
-Ask your agent: “Use bug-repro. Search for tea, reset before the results arrive, then wait. Show me the shortest failing case and a normal search that still works. Don't edit anything.”
-
-Or pick just one skill:
-
-```sh
-npx skills@1.11.0 add soumyachk101/contextkiln --skill keyboard-path -a cursor
-```
-
-[Pin a revision or install from a checkout](docs/plugins.md#pin-a-revision) · [Native plugin commands](docs/plugins.md#claude-code) · [Standalone npm CLI](docs/npm-cli.md)
-
-<details>
-<summary>Browse the catalog or install across all six target agents</summary>
-
-```sh
-npx skills@1.11.0 add soumyachk101/contextkiln --list
-npx skills@1.11.0 add soumyachk101/contextkiln --skill '*' -a claude-code codex cursor opencode kiro-cli antigravity
-```
-
-Install one route per tool to avoid duplicate skills. Project scope is the default. Add `-g` only for a user-wide install.
-
-</details>
 
 ## Field kits
 
