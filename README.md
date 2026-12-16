@@ -200,68 +200,49 @@ The first case switches to a stable ID cursor. The second makes repeated writes 
 
 ## Skill index
 
-### Core workflows
+**Claude Code:** After [installing the ContextKiln plugin](docs/plugins.md#claude-code), run a command below in chat and add the task after it. Example:
 
-| Skill | Reach for it when… | Result |
-| --- | --- | --- |
-| [rewrite](skills/rewrite/SKILL.md) | You know what went wrong but the request is messy. | One paste-ready task with an explicit finish line. |
-| [prototypes](skills/prototypes/SKILL.md) | You need to try competing directions. | Runnable alternatives, the same test for each, and a tradeoff. |
-| [match-reference](skills/match-reference/SKILL.md) | A screenshot explains the goal better than words. | A side-by-side check without copying the other product’s identity. |
-| [video-notes](skills/video-notes/SKILL.md) | A screen recording contains the real feedback. | Timestamped observations and actionable follow-ups. |
-| [tweak-panel](skills/tweak-panel/SKILL.md) | A change is easier to feel than to describe. | Reversible live controls in a development preview. |
-| [lessons](skills/lessons/SKILL.md) | The same correction keeps coming up. | A proposed project rule with a check and an exception. |
+```text
+/contextkiln:bug-repro Reset the search before the results return. Find the shortest failing sequence without editing files.
+```
 
-### Design and demos
+**Codex, Cursor, OpenCode, and other tools:** Install the skill first, then choose it in your tool's skill picker or ask for it by name, such as `Use bug-repro to investigate this reset.` The slash commands below are for the **Claude Code plugin**, not shell commands or a universal editor syntax. Field kits install groups of skills; invoke the individual skills rather than a kit name.
 
-| Skill | Reach for it when… | Result |
-| --- | --- | --- |
-| [design-audit](skills/design-audit/SKILL.md) | A screen feels generic or hard to scan. | A ranked critique tied to one task, with concrete fixes. |
-| [art-direction](skills/art-direction/SKILL.md) | A new feature needs a visual direction of its own. | A direction grounded in the audience, content, and constraints. |
-| [feature-demo](skills/feature-demo/SKILL.md) | A release needs one clear visual demonstration. | A labeled still or walkthrough, with a reduced-motion version. |
-| [keyboard-path](skills/keyboard-path/SKILL.md) | A dialog or error leaves the keyboard user stranded. | A key sequence and the expected and observed focus destinations. |
-| [motion-review](skills/motion-review/SKILL.md) | An interaction feels slow, jumpy, or hard to interrupt. | Reproducible motion findings, including keyboard and reduced-motion checks. |
-
-### Engineering and release
-
-| Skill | Reach for it when… | Result |
-| --- | --- | --- |
-| [bug-repro](skills/bug-repro/SKILL.md) | A functional bug is hard to repeat. | A failing sequence and the nearest working case. |
-| [test-matrix](skills/test-matrix/SKILL.md) | The list of possible cases is too long. | A focused set of checks, each tied to a distinct risk. |
-| [api-transition](skills/api-transition/SKILL.md) | Old and new clients will coexist. | A compatibility grid, rollout order and rollback check. |
-| [latency-budget](skills/latency-budget/SKILL.md) | A faster response still feels slow. | A measured interval from action to usable result, with limits. |
-| [quickstart-check](skills/quickstart-check/SKILL.md) | Setup works only on the author's machine. | A clean-project replay and the first missing step. |
-| [change-slices](skills/change-slices/SKILL.md) | A scoped feature needs a small first step. | Independently checkable slices with behavior-first test cases. |
-| [release-evidence](skills/release-evidence/SKILL.md) | A PR is ready for a reviewer to check the claim. | Pinned before/after observations, a control case, and explicit gaps. |
-
-### Maintenance and resilience
-
-| Skill | Reach for it when… | Result |
-| --- | --- | --- |
-| [issue-triage](skills/issue-triage/SKILL.md) | Separate reports may describe the same failure. | Evidence-backed groups and the next useful check. |
-| [change-review](skills/change-review/SKILL.md) | A diff needs a correctness review, not more polish. | Reachable failures with concrete triggers and impact. |
-| [review-handoff](skills/review-handoff/SKILL.md) | Someone else needs to resume unfinished work. | Exact state, verified checks and a next step with a stop rule. |
-| [async-states](skills/async-states/SKILL.md) | A UI changes while work is pending. | A state map and checks for two transitions that could break. |
-| [offline-recovery](skills/offline-recovery/SKILL.md) | Local changes must survive reconnect and restart. | Replay evidence for durability, retries and duplicates. |
-| [locale-fit](skills/locale-fit/SKILL.md) | Translated labels or formatted values may break a task. | Layout and meaning checks across specific locales. |
-
-### Data and delivery pipelines
-
-| Skill | Reach for it when… | Result |
-| --- | --- | --- |
-| [import-preview](skills/import-preview/SKILL.md) | Two distinct IDs might turn into the same number. | A field-by-field comparison of source tokens and import decisions. |
-| [backfill-replay](skills/backfill-replay/SKILL.md) | A batch job has to resume after interruption. | A replay showing which writes survive and which might run twice. |
-| [data-reconcile](skills/data-reconcile/SKILL.md) | Row counts match but records look wrong. | A key-level breakdown of missing, extra, repeated and changed rows. |
-| [flaky-test](skills/flaky-test/SKILL.md) | A failed test passes on retry. | A controlled comparison with actual failure counts and a stop rule. |
-| [build-drift](skills/build-drift/SKILL.md) | Two builds of one revision have different checksums. | The first differing layer, from file contents to archive metadata. |
-| [package-surface](skills/package-surface/SKILL.md) | A CLI works in the repository but fails for a user. | An archive inventory and a consumer check that exercises real packaged data. |
-
-### Browser features, evidence and storytelling
-
-| Skill | Reach for it when… | Result |
-| --- | --- | --- |
-| [native-upgrade](skills/native-upgrade/SKILL.md) | A custom interaction might be simpler with a native browser feature. | A supported-runtime decision and the same checks for the native and fallback paths. |
-| [claim-ledger](skills/claim-ledger/SKILL.md) | A technical recommendation depends on conflicting sources or an old benchmark. | A claim-by-claim evidence table with scope and unresolved questions. |
-| [layered-story](skills/layered-story/SKILL.md) | Scrolling should show how parts of a scene relate. | A scene sheet, static fallback, and checks at the busiest frames. |
+| Skill | Claude Code command | When to use it | What it produces |
+| --- | --- | --- | --- |
+| [api-transition](skills/api-transition/SKILL.md) | `/contextkiln:api-transition` | Old and new clients will coexist. | A compatibility grid, rollout order and rollback check. |
+| [art-direction](skills/art-direction/SKILL.md) | `/contextkiln:art-direction` | A new feature needs a visual direction of its own. | A direction grounded in the audience, content, and constraints. |
+| [async-states](skills/async-states/SKILL.md) | `/contextkiln:async-states` | A UI changes while work is pending. | A state map and checks for two transitions that could break. |
+| [backfill-replay](skills/backfill-replay/SKILL.md) | `/contextkiln:backfill-replay` | A batch job has to resume after interruption. | A replay showing which writes survive and which might run twice. |
+| [bug-repro](skills/bug-repro/SKILL.md) | `/contextkiln:bug-repro` | A functional bug is hard to repeat. | A failing sequence and the nearest working case. |
+| [build-drift](skills/build-drift/SKILL.md) | `/contextkiln:build-drift` | Two builds of one revision have different checksums. | The first differing layer, from file contents to archive metadata. |
+| [change-review](skills/change-review/SKILL.md) | `/contextkiln:change-review` | A diff needs a correctness review, not more polish. | Reachable failures with concrete triggers and impact. |
+| [change-slices](skills/change-slices/SKILL.md) | `/contextkiln:change-slices` | A scoped feature needs a small first step. | Independently checkable slices with behavior-first test cases. |
+| [claim-ledger](skills/claim-ledger/SKILL.md) | `/contextkiln:claim-ledger` | A technical recommendation depends on conflicting sources or an old benchmark. | A claim-by-claim evidence table with scope and unresolved questions. |
+| [data-reconcile](skills/data-reconcile/SKILL.md) | `/contextkiln:data-reconcile` | Row counts match but records look wrong. | A key-level breakdown of missing, extra, repeated and changed rows. |
+| [design-audit](skills/design-audit/SKILL.md) | `/contextkiln:design-audit` | A screen feels generic or hard to scan. | A ranked critique tied to one task, with concrete fixes. |
+| [feature-demo](skills/feature-demo/SKILL.md) | `/contextkiln:feature-demo` | A release needs one clear visual demonstration. | A labeled still or walkthrough, with a reduced-motion version. |
+| [flaky-test](skills/flaky-test/SKILL.md) | `/contextkiln:flaky-test` | A failed test passes on retry. | A controlled comparison with actual failure counts and a stop rule. |
+| [import-preview](skills/import-preview/SKILL.md) | `/contextkiln:import-preview` | Two distinct IDs might turn into the same number. | A field-by-field comparison of source tokens and import decisions. |
+| [issue-triage](skills/issue-triage/SKILL.md) | `/contextkiln:issue-triage` | Separate reports may describe the same failure. | Evidence-backed groups and the next useful check. |
+| [keyboard-path](skills/keyboard-path/SKILL.md) | `/contextkiln:keyboard-path` | A dialog or error leaves the keyboard user stranded. | A key sequence and the expected and observed focus destinations. |
+| [latency-budget](skills/latency-budget/SKILL.md) | `/contextkiln:latency-budget` | A faster response still feels slow. | A measured interval from action to usable result, with limits. |
+| [layered-story](skills/layered-story/SKILL.md) | `/contextkiln:layered-story` | Scrolling should show how parts of a scene relate. | A scene sheet, static fallback, and checks at the busiest frames. |
+| [lessons](skills/lessons/SKILL.md) | `/contextkiln:lessons` | The same correction keeps coming up. | A proposed project rule with a check and an exception. |
+| [locale-fit](skills/locale-fit/SKILL.md) | `/contextkiln:locale-fit` | Translated labels or formatted values may break a task. | Layout and meaning checks across specific locales. |
+| [match-reference](skills/match-reference/SKILL.md) | `/contextkiln:match-reference` | A screenshot explains the goal better than words. | A side-by-side check without copying the other product’s identity. |
+| [motion-review](skills/motion-review/SKILL.md) | `/contextkiln:motion-review` | An interaction feels slow, jumpy, or hard to interrupt. | Reproducible motion findings, including keyboard and reduced-motion checks. |
+| [native-upgrade](skills/native-upgrade/SKILL.md) | `/contextkiln:native-upgrade` | A custom interaction might be simpler with a native browser feature. | A supported-runtime decision and the same checks for the native and fallback paths. |
+| [offline-recovery](skills/offline-recovery/SKILL.md) | `/contextkiln:offline-recovery` | Local changes must survive reconnect and restart. | Replay evidence for durability, retries and duplicates. |
+| [package-surface](skills/package-surface/SKILL.md) | `/contextkiln:package-surface` | A CLI works in the repository but fails for a user. | An archive inventory and a consumer check that exercises real packaged data. |
+| [prototypes](skills/prototypes/SKILL.md) | `/contextkiln:prototypes` | You need to try competing directions. | Runnable alternatives, the same test for each, and a tradeoff. |
+| [quickstart-check](skills/quickstart-check/SKILL.md) | `/contextkiln:quickstart-check` | Setup works only on the author's machine. | A clean-project replay and the first missing step. |
+| [release-evidence](skills/release-evidence/SKILL.md) | `/contextkiln:release-evidence` | A PR is ready for a reviewer to check the claim. | Pinned before/after observations, a control case, and explicit gaps. |
+| [review-handoff](skills/review-handoff/SKILL.md) | `/contextkiln:review-handoff` | Someone else needs to resume unfinished work. | Exact state, verified checks and a next step with a stop rule. |
+| [rewrite](skills/rewrite/SKILL.md) | `/contextkiln:rewrite` | You know what went wrong but the request is messy. | One paste-ready task with an explicit finish line. |
+| [test-matrix](skills/test-matrix/SKILL.md) | `/contextkiln:test-matrix` | The list of possible cases is too long. | A focused set of checks, each tied to a distinct risk. |
+| [tweak-panel](skills/tweak-panel/SKILL.md) | `/contextkiln:tweak-panel` | A change is easier to feel than to describe. | Reversible live controls in a development preview. |
+| [video-notes](skills/video-notes/SKILL.md) | `/contextkiln:video-notes` | A screen recording contains the real feedback. | Timestamped observations and actionable follow-ups. |
 
 ## Installer benchmark
 
