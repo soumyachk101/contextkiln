@@ -1,0 +1,32 @@
+[
+  {
+    "name": "debug",
+    "task": "Reproduce a bug and show what the fix protects.",
+    "skills": ["bug-repro", "test-matrix", "release-evidence"]
+  },
+  {
+    "name": "refine",
+    "task": "Check one interaction by sight and by keyboard.",
+    "skills": ["design-audit", "keyboard-path", "motion-review"]
+  },
+  {
+    "name": "explore",
+    "task": "Compare design directions in a working preview.",
+    "skills": ["art-direction", "prototypes", "tweak-panel"]
+  },
+  {
+    "name": "feedback",
+    "task": "Turn a recorded review into a brief and a project rule.",
+    "skills": ["video-notes", "rewrite", "lessons"]
+  },
+  {
+    "name": "evolve",
+    "task": "Change an API without losing compatibility or speed.",
+    "skills": ["api-transition", "change-slices", "latency-budget"]
+  },
+  {
+    "name": "showcase",
+    "task": "Compare a build with its reference, check the docs and record a demo.",
+    "skills": ["match-reference", "quickstart-check", "feature-demo"]
+  }
+]

@@ -29,6 +29,8 @@ for (const catalog of [claude, codex]) {
   assert.equal(catalog.plugins[0].name, plugin.name)
 }
 assert.equal(claude.plugins[0].source, './')
+assert.equal(claude.plugins[0].description, plugin.description)
+assert.equal(plugin.extensions['com.openai'].interface.longDescription, plugin.description)
 assert.deepEqual(codex.plugins[0].source, { source: 'local', path: './' })
 assert.equal(codex.plugins[0].policy.installation, 'AVAILABLE')
 
@@ -46,4 +48,26 @@ for (const { name, files, version } of catalog.skills) {
   assert.equal(frontmatter.match(/^name:\s*(\S+)$/m)?.[1], name)
   assert.match(frontmatter, /^description: +\S.+$/m)
 }
-console.log('OK: portable, Claude and Cursor manifests; Claude and Codex marketplaces; OpenCode catalog; ' + skills.length + ' skills.')
+const kits = json('field-kits.json')
+assert.equal(new Set(kits.map(kit => kit.name)).size, kits.length, 'duplicate kit name')
+assert.deepEqual(kits.flatMap(kit => kit.skills).sort(), skills, 'assign each skill to exactly one kit')
+const readme = read('README.md')
+for (const { name, task, skills: items } of kits) {
+  assert.match(name, /^[a-z]+(?:-[a-z]+)*$/)
+  assert.ok(!skills.includes(name), name + ': kit name shadows a skill')
+  assert.ok(task?.trim() && items.length, name + ': missing kit task or skills')
+  const links = items.map(skill => '[' + skill + '](skills/' + skill + '/SKILL.md)')
+  const row = '| **' + name + '** | ' + task + ' | ' + links.join(' · ') + ' |'
+  assert.ok(readme.includes(row), name + ': kit contents differ from README')
+}
+const index = readme.split('## Skill index')[1]?.split('\n## ')[0] ?? ''
+const links = [...index.matchAll(/\[([a-z-]+)\]\(skills\/([a-z-]+)\/SKILL\.md\)/g)]
+for (const [, label, dir] of links) assert.equal(label, dir, label + ': wrong skill link')
+assert.deepEqual(links.map(match => match[2]).sort(), skills, 'README skill links')
+const counts = skills.length + ' skills  /  ' + kits.length + ' field kits'
+for (const file of ['assets/cover.svg', 'assets/cover-mobile.svg']) {
+  assert.ok(read(file).includes(counts.toUpperCase()), file + ': stale cover')
+}
+assert.ok(readme.includes(skills.length + ' skills, ' + kits.length + ' field kits'), 'stale README summary')
+
+console.log('OK: portable, Claude and Cursor manifests; Claude and Codex marketplaces; OpenCode catalog; ' + skills.length + ' skills, ' + kits.length + ' field kits.')

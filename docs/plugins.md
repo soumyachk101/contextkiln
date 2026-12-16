@@ -1,8 +1,31 @@
 # Install ContextKiln in your editor
 
-Pick **one route per tool**. The [portable installer](../README.md) lets you select individual skills. The native routes below load all twelve from the same [skills directory](../skills/). Installing both can give you duplicate commands.
+Pick **one route per tool**. The [portable installer](../README.md) lets you select individual skills. The native routes below load all skills from the same [skills directory](../skills/). Installing both can give you duplicate commands.
 
 These are repository installs, not listings in a public store. The plugin has no background process, hooks, or MCP server. Your agent still needs its own access to any media or running app you want it to inspect.
+
+## Pin a revision
+
+The short install commands follow the repository default branch. Pinning `skills@1.11.0` pins the installer, **not** the skill content. Replace `FULL_COMMIT_SHA` below with the 40-character commit ID of the version you reviewed. The commit must already be available on GitHub.
+
+```sh
+npx skills@1.11.0 add soumyachk101/contextkiln@FULL_COMMIT_SHA --skill bug-repro -a codex
+```
+
+**Testing an unmerged change?** Check out the branch in a folder named `contextkiln` next to your target project. From the target project:
+
+```sh
+npx skills@1.11.0 add ../contextkiln --skill bug-repro test-matrix release-evidence -a codex
+```
+
+Or print a command from the checkout. Replace `debug` with a kit or skill name and `codex` with the target agent. The guide only prints; run the resulting command in the target project, not the checkout.
+
+```sh
+node scripts/kiln.mjs debug codex local
+node scripts/kiln.mjs debug codex
+```
+
+Use a full commit SHA instead of `local` for a pinned GitHub command. Omit the source argument for the default branch. Run `node scripts/kiln.mjs --help` for the full list of targets.
 
 ## Claude Code
 
@@ -59,7 +82,7 @@ agy plugin install https://github.com/soumyachk101/contextkiln
 agy plugin list --json
 ```
 
-Look for `contextkiln` and the twelve skill names. [Antigravity plugin guide](https://antigravity.google/docs/plugins/) · [Portable manifest](../plugin.json)
+Look for `contextkiln` and the installed skill names. [Antigravity plugin guide](https://antigravity.google/docs/plugins/) · [Portable manifest](../plugin.json)
 
 ## OpenCode
 
@@ -71,7 +94,7 @@ Use a skills source, not a JavaScript plugin. To follow the GitHub version, add 
 }
 ```
 
-For a fixed revision, replace `main` with a reviewed commit SHA. On versions without HTTP catalogs, install local files with `npx skills add soumyachk101/contextkiln -a opencode`.
+For a fixed revision, replace `main` with a reviewed commit SHA. On versions without HTTP catalogs, install local files with `npx skills@1.11.0 add soumyachk101/contextkiln -a opencode`.
 
 [OpenCode skills sources](https://opencode.ai/docs/skills/#catalogs) · [Catalog](../skills/index.json)
 
@@ -80,3 +103,12 @@ For a fixed revision, replace `main` with a reviewed commit SHA. On versions wit
 Run `node scripts/validate-plugins.mjs` from the repository root. The offline check catches mismatched plugin names, versions, marketplace paths, skill directories and catalog entries. It does not simulate the editors. For local testing, replace `soumyachk101/contextkiln` in either marketplace command with the absolute path to your checkout.
 
 When shipping changed skills, bump the version in all three plugin manifests and the entries in `skills/index.json` so clients refresh their caches.
+
+For a full offline guide check, run `node --test scripts/kiln.test.mjs`. On a POSIX system, you can also test every kit against every portable target in temporary projects after priming npm's cache:
+
+```sh
+npx --yes skills@1.11.0 --version
+node scripts/check-installs.mjs
+```
+
+This checks the installer report, project scope and file contents. It does not start any of the six editors.

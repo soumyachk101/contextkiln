@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "contextkiln",
-  "version": "1.1.0",
-  "description": "Twelve workflows for product design, motion, scoped engineering changes, and reproducible release evidence.",
+  "version": "1.2.0",
+  "description": "18 skills for coding agents: turn feedback into a brief, reproduce a bug, test a change and show the result.",
   "author": {
     "name": "Soumya Chakraborty"
   },
@@ -19,8 +19,8 @@
     "com.openai": {
       "interface": {
         "displayName": "ContextKiln",
-        "shortDescription": "Twelve skills for designing and verifying software",
-        "longDescription": "Twelve workflows for product design, motion, scoped engineering changes, and reproducible release evidence.",
+        "shortDescription": "18 skills for designing and verifying software",
+        "longDescription": "18 skills for coding agents: turn feedback into a brief, reproduce a bug, test a change and show the result.",
         "developerName": "Soumya Chakraborty",
         "category": "Productivity",
         "websiteURL": "https://github.com/soumyachk101/contextkiln",
