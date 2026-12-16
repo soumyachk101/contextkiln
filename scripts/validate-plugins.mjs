@@ -20,6 +20,9 @@ for (const manifest of [pkg, lock, lock.packages['']]) {
   assert.equal(manifest.name, plugin.name, 'npm name differs from plugin')
   assert.equal(manifest.version, plugin.version, 'npm version differs from plugin')
 }
+assert.equal(pkg.license, 'MIT', 'npm license differs from LICENSE')
+assert.equal(lock.packages[''].license, pkg.license, 'npm license differs from shrinkwrap')
+assert.match(read('LICENSE'), /^MIT License\n\nCopyright \(c\) \d{4} .+\n/)
 assert.deepEqual(lock.packages[''].dependencies, pkg.dependencies, 'npm dependencies differ from shrinkwrap')
 assert.ok(read('docs/npm-cli.md').includes(pkg.name + '-' + pkg.version + '.tgz'), 'stale CLI archive example')
 

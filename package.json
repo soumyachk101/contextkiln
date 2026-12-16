@@ -1,6 +1,6 @@
 {
   "name": "contextkiln",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Browse and install ContextKiln’s portable coding-agent skills and field kits.",
   "bin": {
     "contextkiln": "bin/contextkiln.mjs"
@@ -33,7 +33,7 @@
     "url": "https://github.com/soumyachk101/contextkiln/issues"
   },
   "author": "Soumya Chakraborty",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "keywords": [
     "agent-skills",
     "coding-agents",
