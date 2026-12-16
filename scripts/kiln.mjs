@@ -1,9 +1,10 @@
 // Read-only guide. Print a command for review; never execute it.
 import { readFileSync } from 'node:fs'
+import install from '../lib/install-command.js'
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8')
 export const kits = JSON.parse(read('field-kits.json'))
-export const agents = ['claude-code', 'codex', 'cursor', 'opencode', 'kiro-cli', 'antigravity']
+export const { agents } = install
 const slug = /^[a-z]+(?:-[a-z]+)*$/
 
 const catalog = JSON.parse(read('skills/index.json')).skills.map(({ name }) => {
@@ -29,15 +30,7 @@ export function command(selection, agent, revision) {
   if (!names.length || !names.every(name => catalog.some(skill => skill.name === name))) {
     throw Error('Unknown skill or kit. Run node scripts/kiln.mjs to list them.')
   }
-  if (!agents.includes(agent)) throw Error('Choose an agent: ' + agents.join(', '))
-
-  let source = 'soumyachk101/contextkiln'
-  if (revision === 'local') source = '../contextkiln'
-  else if (revision !== undefined) {
-    if (!/^[a-f0-9]{40}$/i.test(revision)) throw Error('Use local or a full 40-character commit SHA.')
-    source += '@' + revision
-  }
-  return 'npx skills@1.11.0 add ' + source + ' --skill ' + names.join(' ') + ' -a ' + agent
+  return install.format(names, agent, revision)
 }
 
 function run(args) {

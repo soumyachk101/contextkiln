@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { catalogJS } from './explorer-data.mjs'
 
 const root = new URL('../', import.meta.url)
 const read = path => readFileSync(new URL(path, root), 'utf8')
@@ -69,5 +70,7 @@ for (const file of ['assets/cover.svg', 'assets/cover-mobile.svg']) {
   assert.ok(read(file).includes(counts.toUpperCase()), file + ': stale cover')
 }
 assert.ok(readme.includes(skills.length + ' skills, ' + kits.length + ' field kits'), 'stale README summary')
+
+assert.ok(read('explorer/catalog.js') === catalogJS(), 'Explorer catalog stale; run node scripts/explorer-data.mjs')
 
 console.log('OK: portable, Claude and Cursor manifests; Claude and Codex marketplaces; OpenCode catalog; ' + skills.length + ' skills, ' + kits.length + ' field kits.')

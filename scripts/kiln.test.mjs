@@ -24,7 +24,7 @@ test('list kits from a different working directory', () => {
 })
 
 test('search matches all terms, regardless of order and case', () => {
-  assert.deepEqual(find('STATE stale').map(item => item.name), ['bug-repro'])
+  assert.deepEqual(find('Selection disappearing').map(item => item.name), ['bug-repro'])
   assert.ok(find('keyboard').some(item => item.name === 'keyboard-path'))
   assert.deepEqual(JSON.parse(guide('find', 'no-such-skill', '--json').stdout), [])
   assert.throws(() => find('  '), /Try:/)

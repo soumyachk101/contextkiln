@@ -1,7 +1,7 @@
 {
   "name": "contextkiln",
-  "version": "1.2.0",
-  "description": "18 skills for coding agents: turn feedback into a brief, reproduce a bug, test a change and show the result.",
+  "version": "1.3.0",
+  "description": "24 skills for coding agents: clarify a brief, reproduce a bug, verify a change and hand off the evidence.",
   "author": {
     "name": "Soumya Chakraborty"
   },

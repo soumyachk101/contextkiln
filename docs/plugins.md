@@ -98,6 +98,8 @@ For a fixed revision, replace `main` with a reviewed commit SHA. On versions wit
 
 [OpenCode skills sources](https://opencode.ai/docs/skills/#catalogs) · [Catalog](../skills/index.json)
 
+Use the [offline Workshop](../explorer/README.md) to combine skills before generating an install command. It does not install plugins or alter editor settings.
+
 ## Check a checkout
 
 Run `node scripts/validate-plugins.mjs` from the repository root. The offline check catches mismatched plugin names, versions, marketplace paths, skill directories and catalog entries. It does not simulate the editors. For local testing, replace `soumyachk101/contextkiln` in either marketplace command with the absolute path to your checkout.

@@ -28,5 +28,15 @@
     "name": "showcase",
     "task": "Compare a build with its reference, check the docs and record a demo.",
     "skills": ["match-reference", "quickstart-check", "feature-demo"]
+  },
+  {
+    "name": "handoff",
+    "task": "Sort incoming reports, review a diff and pass work to the next maintainer.",
+    "skills": ["issue-triage", "change-review", "review-handoff"]
+  },
+  {
+    "name": "resilience",
+    "task": "Check what happens when requests lag, networks drop or text changes.",
+    "skills": ["async-states", "offline-recovery", "locale-fit"]
   }
 ]
