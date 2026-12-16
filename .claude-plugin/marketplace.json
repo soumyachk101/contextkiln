@@ -7,7 +7,7 @@
     {
       "name": "contextkiln",
       "source": "./",
-      "description": "24 skills for coding agents: clarify a brief, reproduce a bug, verify a change and hand off the evidence."
+      "description": "30 skills for coding agents: clarify a brief, reproduce a bug, verify a change and hand off the evidence."
     }
   ],
   "metadata": {

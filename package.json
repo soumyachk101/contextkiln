@@ -1,6 +1,6 @@
 {
   "name": "contextkiln",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Browse and install ContextKiln’s portable coding-agent skills and field kits.",
   "bin": {
     "contextkiln": "bin/contextkiln.mjs"

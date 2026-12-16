@@ -53,7 +53,7 @@ class Workshop(unittest.TestCase):
 
     def test_local_file_catalog_filter_and_empty_state(self):
         self.open()
-        expect(self.page.locator("#results")).to_have_text("24 skills shown")
+        expect(self.page.locator("#results")).to_have_text("30 skills shown")
         query = self.page.get_by_role("searchbox", name="Find a skill")
         query.fill("SELECTION disappearing")
         expect(self.page.locator("#results")).to_have_text("1 skill shown")
@@ -62,9 +62,35 @@ class Workshop(unittest.TestCase):
         expect(self.page.get_by_role("heading", name="No matches")).to_be_visible()
         self.page.get_by_role("button", name="Clear filters").click()
         expect(query).to_be_focused()
-        expect(self.page.locator("#results")).to_have_text("24 skills shown")
+        expect(self.page.locator("#results")).to_have_text("30 skills shown")
         self.page.get_by_label("Filter by kit").select_option("resilience")
         expect(self.page.locator("#results")).to_have_text("3 skills shown")
+
+    def test_data_and_pipeline_presets_replace_the_previous_selection(self):
+        self.page.set_viewport_size({"width": 390, "height": 844})
+        self.open()
+        presets = {
+            "data": ["import-preview", "backfill-replay", "data-reconcile"],
+            "pipeline": ["flaky-test", "build-drift", "package-surface"],
+        }
+        for name, members in presets.items():
+            with self.subTest(kit=name):
+                self.page.get_by_label("Filter by kit").select_option(name)
+                expect(self.page.locator("#results")).to_have_text("3 skills shown")
+                for skill in members:
+                    self.page.get_by_role("button", name="Read skill: " + skill).click()
+                    dialog = self.page.get_by_role("dialog", name=skill)
+                    expect(dialog.get_by_role("link", name="Open SKILL.md")).to_have_attribute(
+                        "href", "../skills/" + skill + "/SKILL.md"
+                    )
+                    expect(dialog.get_by_role("heading", name="Example")).to_be_visible()
+                    dialog.get_by_role("button", name="Close").click()
+                self.page.get_by_label("Start from a field kit").select_option(name)
+                self.page.get_by_role("button", name="Load kit").click()
+                expect(self.page.locator("#selected-count")).to_have_text("3 selected")
+                expect(self.page.get_by_role("textbox", name="Project install command")).to_have_value(
+                    "npx skills@1.11.0 add ../contextkiln --skill " + " ".join(members) + " -a codex"
+                )
 
     def test_keyboard_detail_reads_source_and_returns_focus(self):
         self.open()

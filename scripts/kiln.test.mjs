@@ -64,3 +64,11 @@ test('the local search fixture demonstrates both stale updates and a passing con
   assert.match(result.stdout, /Coffee arrives before older tea +tea +coffee/)
   assert.match(result.stdout, /Normal search for tea +tea +tea/)
 })
+
+test('the data fixture exposes skipped and repeated writes without changing a normal copy', () => {
+  const result = run('examples/backfill.mjs')
+  assert.equal(result.status, 0, result.stderr)
+  assert.match(result.stdout, /Offset over pending rows +1,2,5 +1,2,3,4,5/)
+  assert.match(result.stdout, /Restart after writing +1,2,1,2,3,4,5 +1,2,3,4,5/)
+  assert.match(result.stdout, /Uninterrupted copy +1,2,3,4,5 +1,2,3,4,5/)
+})
