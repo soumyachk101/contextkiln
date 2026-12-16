@@ -1,0 +1,144 @@
+name: ContextKiln npm release
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Verify only (default), or stage a new version for npm maintainer approval
+        required: true
+        type: choice
+        options: [verify, stage]
+        default: verify
+      version:
+        description: Exact package version (required in stage mode, optional in verify mode)
+        type: string
+        required: false
+        default: ''
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: contextkiln-npm-release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify tests and package
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'soumyachk101/contextkiln' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      RELEASE_MODE: ${{ inputs.mode }}
+      RELEASE_VERSION: ${{ inputs.version }}
+    outputs:
+      mode: ${{ steps.gate.outputs.mode }}
+      sha256: ${{ steps.pack.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+
+      - name: Check workflow, ref and release version
+        id: gate
+        run: |
+          test "$(node --version)" = v24.24.0
+          test "$(npm --version)" = 11.21.3
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node scripts/npm-release.mjs gate
+
+      - name: Install and run checks without lifecycle scripts
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/
+          npm test
+          node --test tests/npm-release.test.mjs
+          node scripts/validate-plugins.mjs
+          node scripts/explorer-data.mjs --check
+
+      - name: Pack and verify the exact archive
+        id: pack
+        env:
+          PACK_DIRECTORY: ${{ runner.temp }}/contextkiln-npm
+        run: |
+          mkdir -p -- "$PACK_DIRECTORY"
+          npm pack --dry-run --ignore-scripts --json > "$PACK_DIRECTORY/dry-pack.json"
+          npm pack --ignore-scripts --json --pack-destination "$PACK_DIRECTORY" > "$PACK_DIRECTORY/pack.json"
+          node scripts/npm-release.mjs pack
+
+      - name: Smoke-test the packed CLI in a disposable project
+        env:
+          PACK_DIRECTORY: ${{ runner.temp }}/contextkiln-npm
+        run: |
+          project=$(mktemp -d "$RUNNER_TEMP/contextkiln-smoke.XXXXXX")
+          cd "$project"
+          npm exec --yes --ignore-scripts --registry=https://registry.npmjs.org/ \
+            --package="$PACK_DIRECTORY/contextkiln.tgz" -- contextkiln --version
+          npm exec --yes --ignore-scripts --registry=https://registry.npmjs.org/ \
+            --package="$PACK_DIRECTORY/contextkiln.tgz" -- contextkiln add bug-repro --agent codex --yes
+          cmp -- .agents/skills/bug-repro/SKILL.md "$GITHUB_WORKSPACE/skills/bug-repro/SKILL.md"
+          test ! -e skills-lock.json
+          test ! -e .gitignore
+
+      - name: Save the tested archive from this run
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: contextkiln-npm-${{ github.sha }}
+          path: ${{ runner.temp }}/contextkiln-npm/contextkiln.tgz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 5
+
+  stage:
+    name: Stage for npm maintainer approval
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'soumyachk101/contextkiln' && github.ref == 'refs/heads/main' && github.ref_protected && github.actor == 'soumyachk101' && github.triggering_actor == 'soumyachk101' && inputs.mode == 'stage' && needs.verify.outputs.mode == 'stage'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: npm-release
+    permissions:
+      id-token: write
+    steps:
+      - name: Require explicit environment setup
+        env:
+          RELEASE_ENABLED: ${{ vars.CONTEXTKILN_NPM_STAGE_ENABLED }}
+        run: |
+          if [[ "$RELEASE_ENABLED" != true || "$GITHUB_REF_PROTECTED" != true ||
+                "$RUNNER_ENVIRONMENT" != github-hosted || "$GITHUB_ACTOR" != soumyachk101 ||
+                "$GITHUB_TRIGGERING_ACTOR" != soumyachk101 ||
+                "$GITHUB_WORKFLOW_REF" != soumyachk101/contextkiln/.github/workflows/publish.yml@refs/heads/main ]]; then
+            echo "Set up the dedicated protected npm-release environment first." >&2
+            exit 1
+          fi
+
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+
+      - name: Get the tested archive from this run
+        uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
+        with:
+          name: contextkiln-npm-${{ github.sha }}
+          path: ${{ runner.temp }}/contextkiln-npm
+
+      - name: Verify checksum and stage only
+        env:
+          PACK_SHA256: ${{ needs.verify.outputs.sha256 }}
+        working-directory: ${{ runner.temp }}/contextkiln-npm
+        run: |
+          test "$(node --version)" = v24.24.0
+          test "$(npm --version)" = 11.21.3
+          [[ "$PACK_SHA256" =~ ^[a-f0-9]{64}$ ]]
+          printf '%s  %s\n' "$PACK_SHA256" contextkiln.tgz | sha256sum --check --strict
+          npm stage publish ./contextkiln.tgz --registry=https://registry.npmjs.org/ --access=public --tag=latest --ignore-scripts
