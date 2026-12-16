@@ -11,7 +11,8 @@ const file = path => fileURLToPath(new URL(path, base))
 const meta = JSON.parse(readFileSync(file('package.json')))
 const catalog = JSON.parse(readFileSync(file('skills/index.json')))
 const names = ['bug-repro', 'release-evidence', 'test-matrix']
-const kit = JSON.parse(readFileSync(file('field-kits.json'))).find(item => item.name === 'debug')
+const kits = JSON.parse(readFileSync(file('field-kits.json')))
+const kit = kits.find(item => item.name === 'debug')
 
 function sandbox(t) {
   const root = mkdtempSync(join(tmpdir(), 'contextkiln-cli-'))
@@ -52,8 +53,8 @@ test('noninteractive no args, help, version, list, and find do not write', t => 
   assert.equal(s.run(['--version']).stdout.trim(), meta.version)
   const index = s.run(['list'])
   assert.equal(index.status, 0, index.stderr)
-  assert.match(index.stdout, /Field kits \(10\)/)
-  assert.match(index.stdout, /Individual skills \(30\)/)
+  assert.ok(index.stdout.includes(`Field kits (${kits.length})`))
+  assert.ok(index.stdout.includes(`Individual skills (${catalog.skills.length})`))
   for (const row of catalog.skills) assert.ok(index.stdout.includes('  ' + row.name + ' — '))
   const r = s.run(['find', 'STATE', 'disappearing'])
   assert.equal(r.status, 0, r.stderr)
@@ -202,6 +203,20 @@ test('add accepts a new canonical editor and a known alias but never writes into
       readFileSync(file('skills/bug-repro/SKILL.md')))
   }
   assert.deepEqual(readdirSync(s.project).sort(), ['.claude', '.grok'])
+  assert.deepEqual(readdirSync(s.home), [])
+  s.noNetwork()
+})
+
+test('Web Proof kit installs three original skill files without fetching anything', t => {
+  const s = sandbox(t)
+  const r = s.run(['add', 'web-proof', '--agent', 'codex', '--yes'])
+  assert.equal(r.status, 0, r.stderr || r.stdout)
+  const expected = ['claim-ledger', 'layered-story', 'native-upgrade']
+  const disk = join(s.project, '.agents', 'skills')
+  assert.deepEqual(readdirSync(disk).sort(), expected)
+  for (const name of expected) {
+    assert.deepEqual(readFileSync(join(disk, name, 'SKILL.md')), readFileSync(file('skills/' + name + '/SKILL.md')))
+  }
   assert.deepEqual(readdirSync(s.home), [])
   s.noNetwork()
 })

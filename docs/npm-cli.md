@@ -16,11 +16,11 @@ npm pack
 From a separate throwaway project, pass the tarball you just built:
 
 ```sh
-npm exec --package /absolute/path/to/contextkiln-1.4.1.tgz -- contextkiln
-npm exec --package /absolute/path/to/contextkiln-1.4.1.tgz -- contextkiln list
-npm exec --package /absolute/path/to/contextkiln-1.4.1.tgz -- contextkiln find checkpoint
-npm exec --package /absolute/path/to/contextkiln-1.4.1.tgz -- contextkiln add data --agent codex
-npm exec --package /absolute/path/to/contextkiln-1.4.1.tgz -- contextkiln add pipeline --agent cursor
+npm exec --package /absolute/path/to/contextkiln-1.5.0.tgz -- contextkiln
+npm exec --package /absolute/path/to/contextkiln-1.5.0.tgz -- contextkiln list
+npm exec --package /absolute/path/to/contextkiln-1.5.0.tgz -- contextkiln find checkpoint
+npm exec --package /absolute/path/to/contextkiln-1.5.0.tgz -- contextkiln add data --agent codex
+npm exec --package /absolute/path/to/contextkiln-1.5.0.tgz -- contextkiln add pipeline --agent cursor
 ```
 
 Use `--yes` only after reviewing a project-scoped install that you intend to approve. It never approves a global install. The picker requires an interactive terminal. In a pipe or script, running with no arguments prints help and makes no changes.

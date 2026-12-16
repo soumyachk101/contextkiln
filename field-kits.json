@@ -48,5 +48,10 @@
     "name": "pipeline",
     "task": "Isolate flaky tests, explain build differences and check the package a user receives.",
     "skills": ["flaky-test", "build-drift", "package-surface"]
+  },
+  {
+    "name": "web-proof",
+    "task": "Modernize one browser experience, verify its claims, and make the story readable without motion.",
+    "skills": ["native-upgrade", "claim-ledger", "layered-story"]
   }
 ]

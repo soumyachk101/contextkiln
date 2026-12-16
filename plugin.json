@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "contextkiln",
-  "version": "1.4.1",
-  "description": "30 skills for coding agents: clarify a brief, reproduce a bug, verify a change and hand off the evidence.",
+  "version": "1.5.0",
+  "description": "33 skills for coding agents: clarify a brief, reproduce a bug, verify a change and hand off the evidence.",
   "author": {
     "name": "Soumya Chakraborty"
   },
@@ -19,8 +19,8 @@
     "com.openai": {
       "interface": {
         "displayName": "ContextKiln",
-        "shortDescription": "30 skills for designing and verifying software",
-        "longDescription": "30 skills for coding agents: clarify a brief, reproduce a bug, verify a change and hand off the evidence.",
+        "shortDescription": "33 skills for designing and verifying software",
+        "longDescription": "33 skills for coding agents: clarify a brief, reproduce a bug, verify a change and hand off the evidence.",
         "developerName": "Soumya Chakraborty",
         "category": "Productivity",
         "websiteURL": "https://github.com/soumyachk101/contextkiln",
