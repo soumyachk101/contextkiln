@@ -2,168 +2,210 @@
   "skills": [
     {
       "name": "api-transition",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "art-direction",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "async-states",
-      "version": "1.3.0",
+      "version": "1.4.0",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "backfill-replay",
+      "version": "1.4.0",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "bug-repro",
-      "version": "1.3.0",
+      "version": "1.4.0",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "build-drift",
+      "version": "1.4.0",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "change-review",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "change-slices",
-      "version": "1.3.0",
+      "version": "1.4.0",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "data-reconcile",
+      "version": "1.4.0",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "design-audit",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "feature-demo",
-      "version": "1.3.0",
+      "version": "1.4.0",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "flaky-test",
+      "version": "1.4.0",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "import-preview",
+      "version": "1.4.0",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "issue-triage",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "keyboard-path",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "latency-budget",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "lessons",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "locale-fit",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "match-reference",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "motion-review",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "offline-recovery",
-      "version": "1.3.0",
+      "version": "1.4.0",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "package-surface",
+      "version": "1.4.0",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "prototypes",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "quickstart-check",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "release-evidence",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "review-handoff",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "rewrite",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "test-matrix",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "tweak-panel",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "video-notes",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "files": [
         "SKILL.md"
       ]

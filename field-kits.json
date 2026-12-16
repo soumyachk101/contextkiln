@@ -38,5 +38,15 @@
     "name": "resilience",
     "task": "Check what happens when requests lag, networks drop or text changes.",
     "skills": ["async-states", "offline-recovery", "locale-fit"]
+  },
+  {
+    "name": "data",
+    "task": "Preview imports, replay an interrupted backfill and account for every record.",
+    "skills": ["import-preview", "backfill-replay", "data-reconcile"]
+  },
+  {
+    "name": "pipeline",
+    "task": "Isolate flaky tests, explain build differences and check the package a user receives.",
+    "skills": ["flaky-test", "build-drift", "package-surface"]
   }
 ]

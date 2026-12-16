@@ -1,5 +1,5 @@
 {
-  "measuredAtUTC": "2026-12-16T10:25:27.279Z",
+  "measuredAtUTC": "2026-12-16T12:46:53.323Z",
   "runtime": {
     "node": "v24.24.0",
     "npm": "11.21.3",
@@ -64,9 +64,17 @@
       "bytes": 2066,
       "sha256": "c4cfdeda36976ed1206bb39316ca4bfee0ba0e4904ecd1931b14fec3ab9fdcd0"
     },
+    "backfill-replay": {
+      "bytes": 2213,
+      "sha256": "573562edf9ed6191a116c335c5dc1ab00712396d3020a362faea90ce21e9ac70"
+    },
     "bug-repro": {
       "bytes": 2084,
       "sha256": "bbedacacbeec6cd06067cf36c7a571120a32a13b2b66a203bbf7707804558fbd"
+    },
+    "build-drift": {
+      "bytes": 2214,
+      "sha256": "3f70a4a31d26de78d574ad8b31affd0e0e7d394b0ceee041d0eb145249dd9b2d"
     },
     "change-review": {
       "bytes": 2120,
@@ -76,6 +84,10 @@
       "bytes": 2469,
       "sha256": "06ada1637df62a229cdc292940a43b3eaa4ae090d4251e1793492123fd1753a8"
     },
+    "data-reconcile": {
+      "bytes": 2179,
+      "sha256": "bf9adfe9af48a63de93f315a19dd4c559d10e8cc21e9f419ebcc51f3fa7f5f0c"
+    },
     "design-audit": {
       "bytes": 2437,
       "sha256": "39d96957a43cc0a7aafb6f9ec69febbe795a75ccd2e0046e63770f5478ff2140"
@@ -83,6 +95,14 @@
     "feature-demo": {
       "bytes": 2643,
       "sha256": "9ad106afc8d8e9af752722e28d5178ee69e26aba6e55d1b77128b7a01ae040f2"
+    },
+    "flaky-test": {
+      "bytes": 2185,
+      "sha256": "d6909c1bc177ea90067f505f0a33cba68b2ec2eb46f8b14fc4cfe1ce7f6c798c"
+    },
+    "import-preview": {
+      "bytes": 2192,
+      "sha256": "d1c4c8fed486d2e9de92aa47872fcf07280e1ec26527d1b7c38b79244bbe104d"
     },
     "issue-triage": {
       "bytes": 1910,
@@ -115,6 +135,10 @@
     "offline-recovery": {
       "bytes": 2035,
       "sha256": "f7f35f770fb9accc2ee4d29f9fd3086b5390139a2a1b646a9347e08c66625844"
+    },
+    "package-surface": {
+      "bytes": 2273,
+      "sha256": "5986eeef074e95d23bc923fe016888a71163817518a5e7f133cf5bd6de2a97ce"
     },
     "prototypes": {
       "bytes": 2436,
@@ -151,37 +175,37 @@
   },
   "samples": {
     "list": [
-      599.83,
-      487.84,
-      584.5,
-      628.09,
-      509.91,
-      539.16,
-      506.43,
-      527.66,
-      739.81
+      809.21,
+      488.8,
+      575.9,
+      544.55,
+      585.97,
+      512.08,
+      563.11,
+      463.94,
+      484.97
     ],
     "one": [
-      712.68,
-      560.73,
-      719.06,
-      639.01,
-      573.82,
-      525.23,
-      532.48,
-      585.19,
-      539.97
+      606.54,
+      736.94,
+      560.25,
+      708.71,
+      517.59,
+      669.44,
+      675.03,
+      479.47,
+      457.99
     ],
     "all": [
-      660.3,
-      722.99,
-      601.42,
-      662.52,
-      595.78,
-      611.74,
-      624.36,
-      718.41,
-      658.9
+      876.68,
+      651.94,
+      702.21,
+      672.94,
+      702.43,
+      604.9,
+      839.05,
+      511.52,
+      646.53
     ]
   }
 }

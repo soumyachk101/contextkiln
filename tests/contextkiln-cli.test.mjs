@@ -52,8 +52,8 @@ test('noninteractive no args, help, version, list, and find do not write', t => 
   assert.equal(s.run(['--version']).stdout.trim(), meta.version)
   const index = s.run(['list'])
   assert.equal(index.status, 0, index.stderr)
-  assert.match(index.stdout, /Field kits \(8\)/)
-  assert.match(index.stdout, /Individual skills \(24\)/)
+  assert.match(index.stdout, /Field kits \(10\)/)
+  assert.match(index.stdout, /Individual skills \(30\)/)
   for (const row of catalog.skills) assert.ok(index.stdout.includes('  ' + row.name + ' — '))
   const r = s.run(['find', 'STATE', 'disappearing'])
   assert.equal(r.status, 0, r.stderr)
@@ -150,5 +150,32 @@ test('a project skill path linked outside the project is rejected before copying
   assert.equal(r.status, 1, r.stdout)
   assert.match(r.stderr, /non-directory project path/)
   assert.deepEqual(readdirSync(outside), [])
+  s.noNetwork()
+})
+
+test('data and pipeline skills are searchable and install as separate kits', t => {
+  const s = sandbox(t)
+  const cases = [
+    ['data', ['import-preview', 'backfill-replay', 'data-reconcile'], ['leading zeros', 'checkpoint', 'reconcile']],
+    ['pipeline', ['flaky-test', 'build-drift', 'package-surface'], ['intermittent', 'checksums', 'tarball']],
+  ]
+  const expected = []
+  const disk = join(s.project, '.agents', 'skills')
+  for (const [name, members, queries] of cases) {
+    for (const [i, query] of queries.entries()) {
+      const result = s.run(['find', ...query.split(' ')])
+      assert.equal(result.status, 0, result.stderr)
+      assert.ok(result.stdout.includes('  ' + members[i] + ' — '), query)
+    }
+    const result = s.run(['add', name, '--agent', 'codex', '--yes'])
+    assert.equal(result.status, 0, result.stderr)
+    expected.push(...members)
+    assert.deepEqual(readdirSync(disk).sort(), expected.toSorted())
+    for (const skill of expected) {
+      assert.deepEqual(readFileSync(join(disk, skill, 'SKILL.md')), readFileSync(file('skills/' + skill + '/SKILL.md')))
+    }
+  }
+  assert.deepEqual(readdirSync(s.project), ['.agents'])
+  assert.deepEqual(readdirSync(s.home), [])
   s.noNetwork()
 })

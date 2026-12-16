@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="880" height="338" viewBox="0 0 880 338" role="img" aria-labelledby="title desc">
 <title id="title">Installer wall time in seconds</title>
-<desc id="desc">Medians, warm cache, local source. Discover skills: 0.539 s. Install one: 0.574 s. Install full pack: 0.659 s</desc>
+<desc id="desc">Medians, warm cache, local source. Discover skills: 0.545 s. Install one: 0.607 s. Install full pack: 0.673 s</desc>
 <style>
 text{font-family:Arial,Helvetica,sans-serif;font-size:20px;fill:#fff5df}
 .meta,.value,.tick{font-family:ui-monospace,'Liberation Mono',monospace;font-size:15px}
@@ -17,51 +17,51 @@ text{font-family:Arial,Helvetica,sans-serif;font-size:20px;fill:#fff5df}
 <path d="M214 81V245" stroke="#44362b" stroke-dasharray="3 5"/>
 <text class="tick" text-anchor="middle" x="214" y="270">0 s</text>
 <path d="M336 81V245" stroke="#44362b" stroke-dasharray="3 5"/>
-<text class="tick" text-anchor="middle" x="336" y="270">0.2 s</text>
+<text class="tick" text-anchor="middle" x="336" y="270">0.3 s</text>
 <path d="M458 81V245" stroke="#44362b" stroke-dasharray="3 5"/>
-<text class="tick" text-anchor="middle" x="458" y="270">0.4 s</text>
+<text class="tick" text-anchor="middle" x="458" y="270">0.6 s</text>
 <path d="M580 81V245" stroke="#44362b" stroke-dasharray="3 5"/>
-<text class="tick" text-anchor="middle" x="580" y="270">0.6 s</text>
+<text class="tick" text-anchor="middle" x="580" y="270">0.9 s</text>
 <path d="M702 81V245" stroke="#44362b" stroke-dasharray="3 5"/>
-<text class="tick" text-anchor="middle" x="702" y="270">0.8 s</text>
+<text class="tick" text-anchor="middle" x="702" y="270">1.2 s</text>
 <text x="30" y="108">Discover skills</text>
-<text class="value" x="850" y="108">0.539 s</text>
+<text class="value" x="850" y="108">0.545 s</text>
 <path d="M214 101H702" stroke="#44362b" stroke-width="2"/>
-<path d="M511.58 101H665.28" stroke="#c0794a" stroke-width="2"/>
-<circle cx="511.58" cy="109" r="5" fill="#ffc18a" stroke="#100e0d"/>
-<circle cx="522.92" cy="93" r="5" fill="#ffc18a" stroke="#100e0d"/>
-<circle cx="525.05" cy="109" r="5" fill="#ffc18a" stroke="#100e0d"/>
-<circle cx="535.87" cy="93" r="5" fill="#ffc18a" stroke="#100e0d"/>
-<circle cx="570.55" cy="93" r="5" fill="#ffc18a" stroke="#100e0d"/>
-<circle cx="579.9" cy="109" r="5" fill="#ffc18a" stroke="#100e0d"/>
-<circle cx="597.13" cy="93" r="5" fill="#ffc18a" stroke="#100e0d"/>
-<circle cx="665.28" cy="109" r="5" fill="#ffc18a" stroke="#100e0d"/>
-<path d="M542.89 91l10 10-10 10-10-10z" fill="#ff783c" stroke="#100e0d" stroke-width="2"/>
+<path d="M402.67 101H543.08" stroke="#c0794a" stroke-width="2"/>
+<circle cx="402.67" cy="109" r="5" fill="#ffc18a" stroke="#100e0d"/>
+<circle cx="411.22" cy="93" r="5" fill="#ffc18a" stroke="#100e0d"/>
+<circle cx="412.78" cy="109" r="5" fill="#ffc18a" stroke="#100e0d"/>
+<circle cx="422.25" cy="93" r="5" fill="#ffc18a" stroke="#100e0d"/>
+<circle cx="443" cy="93" r="5" fill="#ffc18a" stroke="#100e0d"/>
+<circle cx="448.2" cy="109" r="5" fill="#ffc18a" stroke="#100e0d"/>
+<circle cx="452.29" cy="93" r="5" fill="#ffc18a" stroke="#100e0d"/>
+<circle cx="543.08" cy="109" r="5" fill="#ffc18a" stroke="#100e0d"/>
+<path d="M435.45 91l10 10-10 10-10-10z" fill="#ff783c" stroke="#100e0d" stroke-width="2"/>
 <text x="30" y="169">Install one</text>
-<text class="value" x="850" y="169">0.574 s</text>
+<text class="value" x="850" y="169">0.607 s</text>
 <path d="M214 162H702" stroke="#44362b" stroke-width="2"/>
-<path d="M534.39 162H652.63" stroke="#c0794a" stroke-width="2"/>
-<circle cx="534.39" cy="170" r="5" fill="#ffc18a" stroke="#100e0d"/>
-<circle cx="538.81" cy="154" r="5" fill="#ffc18a" stroke="#100e0d"/>
-<circle cx="543.38" cy="170" r="5" fill="#ffc18a" stroke="#100e0d"/>
-<circle cx="556.05" cy="154" r="5" fill="#ffc18a" stroke="#100e0d"/>
-<circle cx="570.97" cy="154" r="5" fill="#ffc18a" stroke="#100e0d"/>
-<circle cx="603.8" cy="170" r="5" fill="#ffc18a" stroke="#100e0d"/>
-<circle cx="648.73" cy="154" r="5" fill="#ffc18a" stroke="#100e0d"/>
-<circle cx="652.63" cy="170" r="5" fill="#ffc18a" stroke="#100e0d"/>
-<path d="M564.03 152l10 10-10 10-10-10z" fill="#ff783c" stroke="#100e0d" stroke-width="2"/>
+<path d="M400.25 162H513.69" stroke="#c0794a" stroke-width="2"/>
+<circle cx="400.25" cy="170" r="5" fill="#ffc18a" stroke="#100e0d"/>
+<circle cx="408.98" cy="154" r="5" fill="#ffc18a" stroke="#100e0d"/>
+<circle cx="424.49" cy="170" r="5" fill="#ffc18a" stroke="#100e0d"/>
+<circle cx="441.84" cy="154" r="5" fill="#ffc18a" stroke="#100e0d"/>
+<circle cx="486.24" cy="154" r="5" fill="#ffc18a" stroke="#100e0d"/>
+<circle cx="488.51" cy="170" r="5" fill="#ffc18a" stroke="#100e0d"/>
+<circle cx="502.21" cy="154" r="5" fill="#ffc18a" stroke="#100e0d"/>
+<circle cx="513.69" cy="170" r="5" fill="#ffc18a" stroke="#100e0d"/>
+<path d="M460.66 152l10 10-10 10-10-10z" fill="#ff783c" stroke="#100e0d" stroke-width="2"/>
 <text x="30" y="230">Install full pack</text>
-<text class="value" x="850" y="230">0.659 s</text>
+<text class="value" x="850" y="230">0.673 s</text>
 <path d="M214 223H702" stroke="#44362b" stroke-width="2"/>
-<path d="M577.43 223H655.02" stroke="#c0794a" stroke-width="2"/>
-<circle cx="577.43" cy="231" r="5" fill="#ffc18a" stroke="#100e0d"/>
-<circle cx="580.87" cy="215" r="5" fill="#ffc18a" stroke="#100e0d"/>
-<circle cx="587.16" cy="231" r="5" fill="#ffc18a" stroke="#100e0d"/>
-<circle cx="594.86" cy="215" r="5" fill="#ffc18a" stroke="#100e0d"/>
-<circle cx="616.78" cy="215" r="5" fill="#ffc18a" stroke="#100e0d"/>
-<circle cx="618.14" cy="231" r="5" fill="#ffc18a" stroke="#100e0d"/>
-<circle cx="652.23" cy="215" r="5" fill="#ffc18a" stroke="#100e0d"/>
-<circle cx="655.02" cy="231" r="5" fill="#ffc18a" stroke="#100e0d"/>
-<path d="M615.93 213l10 10-10 10-10-10z" fill="#ff783c" stroke="#100e0d" stroke-width="2"/>
+<path d="M422.02 223H570.52" stroke="#c0794a" stroke-width="2"/>
+<circle cx="422.02" cy="231" r="5" fill="#ffc18a" stroke="#100e0d"/>
+<circle cx="459.99" cy="215" r="5" fill="#ffc18a" stroke="#100e0d"/>
+<circle cx="476.92" cy="231" r="5" fill="#ffc18a" stroke="#100e0d"/>
+<circle cx="479.12" cy="215" r="5" fill="#ffc18a" stroke="#100e0d"/>
+<circle cx="499.57" cy="215" r="5" fill="#ffc18a" stroke="#100e0d"/>
+<circle cx="499.65" cy="231" r="5" fill="#ffc18a" stroke="#100e0d"/>
+<circle cx="555.21" cy="215" r="5" fill="#ffc18a" stroke="#100e0d"/>
+<circle cx="570.52" cy="231" r="5" fill="#ffc18a" stroke="#100e0d"/>
+<path d="M487.66 213l10 10-10 10-10-10z" fill="#ff783c" stroke="#100e0d" stroke-width="2"/>
 <text class="tick" x="30" y="311">npx --offline  /  Warm npm cache  /  Local source  /  Fresh projects</text>
 </svg>

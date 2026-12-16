@@ -2,12 +2,14 @@
 
 <picture>
   <source media="(max-width: 600px)" srcset="assets/cover-mobile.svg" />
-  <img src="assets/cover.svg" width="880" alt="Make the work checkable. ContextKiln: 24 skills, 8 field kits." />
+  <img src="assets/cover.svg" width="880" alt="Make the work checkable. ContextKiln: 30 skills, 10 field kits." />
 </picture>
 
-**24 skills, 8 field kits for coding agents.** Pick a single workflow or a set of three for the job at hand. Each skill lives in a readable Markdown file. Nothing runs in the background.
+**30 skills, 10 field kits for coding agents.** Pick a single workflow or a set of three for the job at hand. Each skill lives in a readable Markdown file. Nothing runs in the background.
 
 [Workshop](#open-the-workshop) · [Install](#install) · [Field kits](#field-kits) · [Run a demo](#try-the-debug-kit) · [Skill index](#skill-index) · [Benchmark](#installer-benchmark)
+
+**New in 1.4.0:** [Data](#try-the-data-kit) catches skipped rows and repeated writes. [Pipeline](#data-and-delivery-pipelines) helps explain why a test, build or packaged command behaves differently outside your checkout.
 
 ## Open the Workshop
 
@@ -19,9 +21,26 @@ Try **Resilience** for a feature that has to handle slow requests, offline edits
 
 ## Install
 
-These commands use the default branch. For a branch preview, [install from your checkout](docs/plugins.md#pin-a-revision).
+From a project folder with Node.js 22.20+, use the [standalone npm CLI](docs/npm-cli.md) to browse the published package:
 
-Search results keep coming back after you hit Reset? Start with the **debug** kit. From your project folder (Node.js 22.20+):
+```sh
+npx contextkiln list
+npx contextkiln find keyboard
+npx contextkiln add debug --agent codex
+```
+
+The CLI previews the files before it copies them. The **data** and **pipeline** kits require 1.4.0 or later. If `npx contextkiln --version` still shows 1.3.0, use a [1.4.0 checkout](docs/plugins.md#pin-a-revision) or [test the local archive](docs/npm-cli.md#verify-an-unpublished-build).
+
+Once npm has 1.4.0, install either new kit from your project folder:
+
+```sh
+npx contextkiln@1.4.0 add data --agent codex
+npx contextkiln@1.4.0 add pipeline --agent cursor
+```
+
+**Install from GitHub instead.** These portable commands follow the default branch. Use just one install route per tool.
+
+Search results keep coming back after you hit Reset? Start with the **debug** kit:
 
 ```sh
 npx skills@1.11.0 add soumyachk101/contextkiln --skill bug-repro test-matrix release-evidence -a codex
@@ -35,7 +54,7 @@ Or pick just one skill:
 npx skills@1.11.0 add soumyachk101/contextkiln --skill keyboard-path -a cursor
 ```
 
-[Pin a revision or install from a checkout](docs/plugins.md#pin-a-revision) · [Native plugin commands](docs/plugins.md#claude-code) · [Standalone CLI source preview](docs/npm-cli.md)
+[Pin a revision or install from a checkout](docs/plugins.md#pin-a-revision) · [Native plugin commands](docs/plugins.md#claude-code) · [Standalone npm CLI](docs/npm-cli.md)
 
 <details>
 <summary>Browse the catalog or install across all six target agents</summary>
@@ -51,7 +70,7 @@ Install one route per tool to avoid duplicate skills. Project scope is the defau
 
 ## Field kits
 
-Each kit is a shortlist, not a pipeline. Installing three skills doesn't run them or change what the agent can access.
+Each kit groups three related skills. Installing three skills doesn't run them or change what the agent can access.
 
 | Kit | When to use it | Skills |
 | --- | --- | --- |
@@ -63,12 +82,16 @@ Each kit is a shortlist, not a pipeline. Installing three skills doesn't run the
 | **showcase** | Compare a build with its reference, check the docs and record a demo. | [match-reference](skills/match-reference/SKILL.md) · [quickstart-check](skills/quickstart-check/SKILL.md) · [feature-demo](skills/feature-demo/SKILL.md) |
 | **handoff** | Sort incoming reports, review a diff and pass work to the next maintainer. | [issue-triage](skills/issue-triage/SKILL.md) · [change-review](skills/change-review/SKILL.md) · [review-handoff](skills/review-handoff/SKILL.md) |
 | **resilience** | Check what happens when requests lag, networks drop or text changes. | [async-states](skills/async-states/SKILL.md) · [offline-recovery](skills/offline-recovery/SKILL.md) · [locale-fit](skills/locale-fit/SKILL.md) |
+| **data** | Preview imports, replay an interrupted backfill and account for every record. | [import-preview](skills/import-preview/SKILL.md) · [backfill-replay](skills/backfill-replay/SKILL.md) · [data-reconcile](skills/data-reconcile/SKILL.md) |
+| **pipeline** | Isolate flaky tests, explain build differences and check the package a user receives. | [flaky-test](skills/flaky-test/SKILL.md) · [build-drift](skills/build-drift/SKILL.md) · [package-surface](skills/package-surface/SKILL.md) |
 
 **Find a skill without a network request.** From a checkout, the guide reads the catalog and prints a command for you to review. It never installs anything.
 
 ```sh
 node scripts/kiln.mjs
 node scripts/kiln.mjs find disappearing selection
+node scripts/kiln.mjs data codex local
+node scripts/kiln.mjs pipeline cursor local
 node scripts/kiln.mjs refine cursor
 node scripts/kiln.mjs keyboard-path codex
 ```
@@ -92,6 +115,22 @@ node examples/search-race.mjs
 **Why the last row matters:** a fix that drops every result would pass the Reset check. It would also break ordinary searches.
 
 The fixture controls response order without sleeps. It runs the same three checks with and without a request counter. Resetting or starting a new search invalidates earlier responses. This is a worked example of the debug kit's method, not a recording of a model run.
+
+## Try the data kit
+
+A job has five pending IDs. It processes two, removes them from the pending set, then asks for the next page at offset two. Which IDs did it just skip?
+
+```sh
+node examples/backfill.mjs
+```
+
+| Case | IDs written before | IDs written after |
+| --- | --- | --- |
+| Offset over a shrinking list | 1, 2, 5 | **1, 2, 3, 4, 5** |
+| Restart after a write but before its checkpoint | 1, 2, 1, 2, 3, 4, 5 | **1, 2, 3, 4, 5** |
+| Uninterrupted copy | 1, 2, 3, 4, 5 | 1, 2, 3, 4, 5 |
+
+The first case switches to a stable ID cursor. The second makes repeated writes harmless by recording each ID once. The [fixture](examples/backfill.mjs) simulates both failures in memory with fixed inputs. It doesn't exercise a real database or promise crash safety.
 
 ## Start with the problem
 
@@ -162,16 +201,27 @@ The fixture controls response order without sleeps. It runs the same three check
 | [offline-recovery](skills/offline-recovery/SKILL.md) | Local changes must survive reconnect and restart. | Replay evidence for durability, retries and duplicates. |
 | [locale-fit](skills/locale-fit/SKILL.md) | Translated labels or formatted values may break a task. | Layout and meaning checks across specific locales. |
 
+### Data and delivery pipelines
+
+| Skill | Reach for it when… | Result |
+| --- | --- | --- |
+| [import-preview](skills/import-preview/SKILL.md) | Two distinct IDs might turn into the same number. | A field-by-field comparison of source tokens and import decisions. |
+| [backfill-replay](skills/backfill-replay/SKILL.md) | A batch job has to resume after interruption. | A replay showing which writes survive and which might run twice. |
+| [data-reconcile](skills/data-reconcile/SKILL.md) | Row counts match but records look wrong. | A key-level breakdown of missing, extra, repeated and changed rows. |
+| [flaky-test](skills/flaky-test/SKILL.md) | A failed test passes on retry. | A controlled comparison with actual failure counts and a stop rule. |
+| [build-drift](skills/build-drift/SKILL.md) | Two builds of one revision have different checksums. | The first differing layer, from file contents to archive metadata. |
+| [package-surface](skills/package-surface/SKILL.md) | A CLI works in the repository but fails for a user. | An archive inventory and a consumer check that exercises real packaged data. |
+
 ## Installer benchmark
 
-<p align="center"><img src="benchmarks/results.svg" width="880" alt="Median CLI time: discovery 0.539 seconds, single-skill install 0.574 seconds, full pack install 0.659 seconds" /></p>
+<p align="center"><img src="benchmarks/results.svg" width="880" alt="Median CLI time: discovery 0.545 seconds, single-skill install 0.607 seconds, full pack install 0.673 seconds" /></p>
 
-**24-skill snapshot: 27/27 local runs passed.** Nine measured runs per task after warm-up, using Skills CLI 1.11.0, a warm npm cache, and a fresh temporary project for each run. The timings include CLI startup and exclude downloads. This measures installer overhead, not model quality or agent execution speed.
+**30-skill snapshot: 27/27 local runs passed.** Nine measured runs per task after warm-up, using Skills CLI 1.11.0, a warm npm cache, and a fresh temporary project for each run. The timings include CLI startup and exclude downloads. This measures installer overhead, not model quality or agent execution speed.
 
 <details>
 <summary><strong>Payload size and how to reproduce</strong></summary>
 
-<img src="benchmarks/footprint.svg" width="880" alt="Instruction file sizes for all 24 ContextKiln skills; 55,513 bytes total" />
+<img src="benchmarks/footprint.svg" width="880" alt="Instruction file sizes for all 30 ContextKiln skills; 68,769 bytes total" />
 
 ```sh
 npx --yes skills@1.11.0 --version
@@ -184,7 +234,7 @@ node benchmarks/run.mjs
 
 ## Compatibility
 
-The same [Agent Skills](https://agentskills.io/specification) files power the portable install and native packages. The [portable checks](scripts/check-installs.mjs) verify installed files, not editor behavior. Codex CLI 0.172.0-alpha.2 installed the local 1.3.0 plugin with all 24 skills. Claude Code was tested on an earlier pack. Cursor, Kiro and Antigravity have native package configurations; OpenCode has a skill catalog. These checks did not run a model or exercise an editor UI.
+The same [Agent Skills](https://agentskills.io/specification) files power the portable install and native packages. The [portable checks](scripts/check-installs.mjs) verify installed files, not editor behavior. Codex CLI 0.172.0-alpha.2 installed the local 1.4.0 plugin in an isolated home. All 30 installed skill files matched the source. Claude Code was tested on an earlier pack. Cursor, Kiro and Antigravity have native package configurations; OpenCode has a skill catalog. These checks did not run a model or exercise an editor UI.
 
 Video, screenshot comparison, and live UI controls need corresponding tool access. Every skill has a fallback. [See installation routes](docs/plugins.md) or use the optional [project brief](examples/project-brief.md) to carry context between sessions.
 

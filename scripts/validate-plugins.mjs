@@ -14,6 +14,15 @@ assert.match(plugin.version, /^\d+\.\d+\.\d+$/)
 assert.ok(plugin.description && plugin.author.name && plugin.keywords.length)
 assert.equal(plugin.extensions['com.openai'].interface.displayName, 'ContextKiln')
 
+const pkg = json('package.json')
+const lock = json('npm-shrinkwrap.json')
+for (const manifest of [pkg, lock, lock.packages['']]) {
+  assert.equal(manifest.name, plugin.name, 'npm name differs from plugin')
+  assert.equal(manifest.version, plugin.version, 'npm version differs from plugin')
+}
+assert.deepEqual(lock.packages[''].dependencies, pkg.dependencies, 'npm dependencies differ from shrinkwrap')
+assert.ok(read('docs/npm-cli.md').includes(pkg.name + '-' + pkg.version + '.tgz'), 'stale CLI archive example')
+
 for (const host of ['claude', 'cursor']) {
   const manifest = json('.' + host + '-plugin/plugin.json')
   for (const key of ['name', 'version', 'author', 'repository', 'description']) {
