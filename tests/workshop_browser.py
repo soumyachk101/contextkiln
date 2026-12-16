@@ -3,6 +3,7 @@
 Install Playwright in a test environment and run its Chromium installer first.
 The Workshop itself does not need Python, Playwright, or downloaded packages.
 """
+import json
 import os
 from pathlib import Path
 import unittest
@@ -10,7 +11,9 @@ import unittest
 from playwright.sync_api import expect, sync_playwright
 
 
-ENTRY = Path(__file__).resolve().parents[1].joinpath("explorer", "index.html").as_uri()
+ROOT = Path(__file__).resolve().parents[1]
+ENTRY = ROOT.joinpath("explorer", "index.html").as_uri()
+SKILL_COUNT = len(json.loads(ROOT.joinpath("skills", "index.json").read_text())["skills"])
 DEMO_SHA = "0123456789abcdef0123456789abcdef01234567"
 
 
@@ -53,7 +56,7 @@ class Workshop(unittest.TestCase):
 
     def test_local_file_catalog_filter_and_empty_state(self):
         self.open()
-        expect(self.page.locator("#results")).to_have_text("30 skills shown")
+        expect(self.page.locator("#results")).to_have_text(f"{SKILL_COUNT} skills shown")
         query = self.page.get_by_role("searchbox", name="Find a skill")
         query.fill("SELECTION disappearing")
         expect(self.page.locator("#results")).to_have_text("1 skill shown")
@@ -62,16 +65,17 @@ class Workshop(unittest.TestCase):
         expect(self.page.get_by_role("heading", name="No matches")).to_be_visible()
         self.page.get_by_role("button", name="Clear filters").click()
         expect(query).to_be_focused()
-        expect(self.page.locator("#results")).to_have_text("30 skills shown")
+        expect(self.page.locator("#results")).to_have_text(f"{SKILL_COUNT} skills shown")
         self.page.get_by_label("Filter by kit").select_option("resilience")
         expect(self.page.locator("#results")).to_have_text("3 skills shown")
 
-    def test_data_and_pipeline_presets_replace_the_previous_selection(self):
+    def test_kit_presets_replace_the_previous_selection(self):
         self.page.set_viewport_size({"width": 390, "height": 844})
         self.open()
         presets = {
             "data": ["import-preview", "backfill-replay", "data-reconcile"],
             "pipeline": ["flaky-test", "build-drift", "package-surface"],
+            "web-proof": ["native-upgrade", "claim-ledger", "layered-story"],
         }
         for name, members in presets.items():
             with self.subTest(kit=name):

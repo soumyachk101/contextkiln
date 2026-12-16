@@ -2,10 +2,10 @@
 
 <picture>
   <source media="(max-width: 600px)" srcset="assets/cover-mobile.svg" />
-  <img src="assets/cover.svg" width="880" alt="Make the work checkable. ContextKiln: 30 skills, 10 field kits." />
+  <img src="assets/cover.svg" width="880" alt="Make the work checkable. ContextKiln: 33 skills, 11 field kits." />
 </picture>
 
-**30 skills and 10 field kits for Claude Code, Codex, Cursor, OpenCode, Kiro CLI, Antigravity, and other supported tools.**
+**33 skills, 11 field kits for Claude Code, Codex, Cursor, OpenCode, Kiro CLI, Antigravity, and other supported tools.**
 
 Give your coding agent a way to handle a job you can check: reproduce a bug, replay an interrupted backfill, or inspect the files users actually receive. Each skill is a readable Markdown instruction file. Installing one does not run it.
 
@@ -33,7 +33,7 @@ Choose one route per editor to avoid duplicate skills. The GitHub commands above
 
 ### Published ContextKiln CLI
 
-[Version 1.4.1](https://www.npmjs.com/package/contextkiln/v/1.4.1) requires Node.js 22.20+. The npm package bundles all 30 skills and 10 field kits. Its interactive picker installs **one selected target per run, into the current project**: Claude Code, Codex, Cursor, OpenCode, Kiro CLI, or Antigravity.
+[Version 1.4.1](https://www.npmjs.com/package/contextkiln/v/1.4.1) requires Node.js 22.20+. That release bundles 30 skills and 10 field kits; the new Web Proof kit is available from the GitHub source, not npm 1.4.1. Its interactive picker installs **one selected target per run, into the current project**: Claude Code, Codex, Cursor, OpenCode, Kiro CLI, or Antigravity.
 
 ```sh
 npx contextkiln@1.4.1
@@ -90,6 +90,18 @@ The portable routes copy selected skills. Native routes load ContextKiln through
 
 A plain `git clone https://github.com/soumyachk101/contextkiln.git` downloads the source and [offline Workshop](#open-the-workshop). It does not install skills on its own.
 
+### Try the Web Proof kit
+
+The GitHub catalog adds **Web Proof** for modern browser features, fact-checking, and layered storytelling. Install the three skills together and choose your editor in the prompt:
+
+```sh
+npx skills@1.11.0 add soumyachk101/contextkiln --skill native-upgrade claim-ledger layered-story
+```
+
+Try this in an existing app: “Use native-upgrade to simplify this overlay without changing keyboard behavior. Use claim-ledger to show which supported browsers still need the fallback.”
+
+[What informed these skills](docs/skill-references.md)
+
 ## Open the Workshop
 
 Open [explorer/index.html](explorer/index.html) from a local checkout or extracted download. The Workshop runs in your browser without a server or account. Filter the full catalog, read the exact skill instructions, load a field kit, or build your own and copy its install command.
@@ -114,6 +126,7 @@ Each kit groups three related skills. Installing three skills doesn't run them o
 | **resilience** | Check what happens when requests lag, networks drop or text changes. | [async-states](skills/async-states/SKILL.md) · [offline-recovery](skills/offline-recovery/SKILL.md) · [locale-fit](skills/locale-fit/SKILL.md) |
 | **data** | Preview imports, replay an interrupted backfill and account for every record. | [import-preview](skills/import-preview/SKILL.md) · [backfill-replay](skills/backfill-replay/SKILL.md) · [data-reconcile](skills/data-reconcile/SKILL.md) |
 | **pipeline** | Isolate flaky tests, explain build differences and check the package a user receives. | [flaky-test](skills/flaky-test/SKILL.md) · [build-drift](skills/build-drift/SKILL.md) · [package-surface](skills/package-surface/SKILL.md) |
+| **web-proof** | Modernize one browser experience, verify its claims, and make the story readable without motion. | [native-upgrade](skills/native-upgrade/SKILL.md) · [claim-ledger](skills/claim-ledger/SKILL.md) · [layered-story](skills/layered-story/SKILL.md) |
 
 **Find a skill without a network request.** From a checkout, the guide reads the catalog and prints a command for you to review. It never installs anything.
 
@@ -242,6 +255,14 @@ The first case switches to a stable ID cursor. The second makes repeated writes 
 | [build-drift](skills/build-drift/SKILL.md) | Two builds of one revision have different checksums. | The first differing layer, from file contents to archive metadata. |
 | [package-surface](skills/package-surface/SKILL.md) | A CLI works in the repository but fails for a user. | An archive inventory and a consumer check that exercises real packaged data. |
 
+### Browser features, evidence and storytelling
+
+| Skill | Reach for it when… | Result |
+| --- | --- | --- |
+| [native-upgrade](skills/native-upgrade/SKILL.md) | A custom interaction might be simpler with a native browser feature. | A supported-runtime decision and the same checks for the native and fallback paths. |
+| [claim-ledger](skills/claim-ledger/SKILL.md) | A technical recommendation depends on conflicting sources or an old benchmark. | A claim-by-claim evidence table with scope and unresolved questions. |
+| [layered-story](skills/layered-story/SKILL.md) | Scrolling should show how parts of a scene relate. | A scene sheet, static fallback, and checks at the busiest frames. |
+
 ## Installer benchmark
 
 <p align="center"><img src="benchmarks/results.svg" width="880" alt="Median CLI time: discovery 0.545 seconds, single-skill install 0.607 seconds, full pack install 0.673 seconds" /></p>
@@ -251,7 +272,7 @@ The first case switches to a stable ID cursor. The second makes repeated writes 
 <details>
 <summary><strong>Payload size and how to reproduce</strong></summary>
 
-<img src="benchmarks/footprint.svg" width="880" alt="Instruction file sizes for all 30 ContextKiln skills; 68,769 bytes total" />
+<img src="benchmarks/footprint.svg" width="880" alt="Instruction file sizes for the 30-skill benchmark snapshot; 68,769 bytes total" />
 
 ```sh
 npx --yes skills@1.11.0 --version
@@ -264,7 +285,7 @@ node benchmarks/run.mjs
 
 ## Compatibility
 
-The same [Agent Skills](https://agentskills.io/specification) files power the portable install and native packages. The [portable checks](scripts/check-installs.mjs) verify installed files, not editor behavior. Codex CLI 0.172.0-alpha.2 installed the local 1.4.0 plugin in an isolated home. All 30 installed skill files matched the source. Claude Code was tested on an earlier pack. Cursor, Kiro and Antigravity have native package configurations; OpenCode has a skill catalog. These checks did not run a model or exercise an editor UI.
+The same [Agent Skills](https://agentskills.io/specification) files power the portable install and native packages. The [portable checks](scripts/check-installs.mjs) verify installed files, not editor behavior. Codex CLI 0.172.0-alpha.2 installed the local 1.4.0 plugin in an isolated home. All 30 skill files in that snapshot matched the source. Claude Code was tested on an earlier pack. Cursor, Kiro and Antigravity have native package configurations; OpenCode has a skill catalog. These checks did not run a model or exercise an editor UI.
 
 Video, screenshot comparison, and live UI controls need corresponding tool access. Every skill has a fallback. [See installation routes](docs/plugins.md) or use the optional [project brief](examples/project-brief.md) to carry context between sessions.
 
