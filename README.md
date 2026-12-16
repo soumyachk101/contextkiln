@@ -2,12 +2,20 @@
 
 <picture>
   <source media="(max-width: 600px)" srcset="assets/cover-mobile.svg" />
-  <img src="assets/cover.svg" width="880" alt="Make the work checkable. ContextKiln: 18 skills, 6 field kits." />
+  <img src="assets/cover.svg" width="880" alt="Make the work checkable. ContextKiln: 24 skills, 8 field kits." />
 </picture>
 
-**18 skills, 6 field kits for coding agents.** Pick a single workflow or a set of three for the job at hand. Each skill lives in a readable Markdown file. Nothing runs in the background.
+**24 skills, 8 field kits for coding agents.** Pick a single workflow or a set of three for the job at hand. Each skill lives in a readable Markdown file. Nothing runs in the background.
 
-[Install](#install) · [Field kits](#field-kits) · [Run a demo](#try-the-debug-kit) · [Skill index](#skill-index) · [Benchmark](#installer-benchmark)
+[Workshop](#open-the-workshop) · [Install](#install) · [Field kits](#field-kits) · [Run a demo](#try-the-debug-kit) · [Skill index](#skill-index) · [Benchmark](#installer-benchmark)
+
+## Open the Workshop
+
+Open [explorer/index.html](explorer/index.html) from a local checkout or extracted download. The Workshop runs in your browser without a server or account. Filter the full catalog, read the exact skill instructions, load a field kit, or build your own and copy its install command.
+
+Try **Resilience** for a feature that has to handle slow requests, offline edits and longer translated labels. Replace one skill with **keyboard-path** to focus on how users recover from an error. Copied commands are project-scoped; the page does not run them.
+
+[Workshop guide](explorer/README.md)
 
 ## Install
 
@@ -53,12 +61,14 @@ Each kit is a shortlist, not a pipeline. Installing three skills doesn't run the
 | **feedback** | Turn a recorded review into a brief and a project rule. | [video-notes](skills/video-notes/SKILL.md) · [rewrite](skills/rewrite/SKILL.md) · [lessons](skills/lessons/SKILL.md) |
 | **evolve** | Change an API without losing compatibility or speed. | [api-transition](skills/api-transition/SKILL.md) · [change-slices](skills/change-slices/SKILL.md) · [latency-budget](skills/latency-budget/SKILL.md) |
 | **showcase** | Compare a build with its reference, check the docs and record a demo. | [match-reference](skills/match-reference/SKILL.md) · [quickstart-check](skills/quickstart-check/SKILL.md) · [feature-demo](skills/feature-demo/SKILL.md) |
+| **handoff** | Sort incoming reports, review a diff and pass work to the next maintainer. | [issue-triage](skills/issue-triage/SKILL.md) · [change-review](skills/change-review/SKILL.md) · [review-handoff](skills/review-handoff/SKILL.md) |
+| **resilience** | Check what happens when requests lag, networks drop or text changes. | [async-states](skills/async-states/SKILL.md) · [offline-recovery](skills/offline-recovery/SKILL.md) · [locale-fit](skills/locale-fit/SKILL.md) |
 
 **Find a skill without a network request.** From a checkout, the guide reads the catalog and prints a command for you to review. It never installs anything.
 
 ```sh
 node scripts/kiln.mjs
-node scripts/kiln.mjs find stale state
+node scripts/kiln.mjs find disappearing selection
 node scripts/kiln.mjs refine cursor
 node scripts/kiln.mjs keyboard-path codex
 ```
@@ -141,16 +151,27 @@ The fixture controls response order without sleeps. It runs the same three check
 | [change-slices](skills/change-slices/SKILL.md) | A scoped feature needs a small first step. | Independently checkable slices with behavior-first test cases. |
 | [release-evidence](skills/release-evidence/SKILL.md) | A PR is ready for a reviewer to check the claim. | Pinned before/after observations, a control case, and explicit gaps. |
 
+### Maintenance and resilience
+
+| Skill | Reach for it when… | Result |
+| --- | --- | --- |
+| [issue-triage](skills/issue-triage/SKILL.md) | Separate reports may describe the same failure. | Evidence-backed groups and the next useful check. |
+| [change-review](skills/change-review/SKILL.md) | A diff needs a correctness review, not more polish. | Reachable failures with concrete triggers and impact. |
+| [review-handoff](skills/review-handoff/SKILL.md) | Someone else needs to resume unfinished work. | Exact state, verified checks and a next step with a stop rule. |
+| [async-states](skills/async-states/SKILL.md) | A UI changes while work is pending. | A state map and checks for two transitions that could break. |
+| [offline-recovery](skills/offline-recovery/SKILL.md) | Local changes must survive reconnect and restart. | Replay evidence for durability, retries and duplicates. |
+| [locale-fit](skills/locale-fit/SKILL.md) | Translated labels or formatted values may break a task. | Layout and meaning checks across specific locales. |
+
 ## Installer benchmark
 
-<p align="center"><img src="benchmarks/results.svg" width="880" alt="Median CLI time: discovery 0.496 seconds, single-skill install 0.543 seconds, full pack install 0.570 seconds" /></p>
+<p align="center"><img src="benchmarks/results.svg" width="880" alt="Median CLI time: discovery 0.539 seconds, single-skill install 0.574 seconds, full pack install 0.659 seconds" /></p>
 
-**18-skill snapshot: 27/27 local runs passed.** Nine measured runs per task after warm-up, using Skills CLI 1.11.0, a warm npm cache, and a fresh temporary project for each run. The timings include CLI startup and exclude downloads. This measures installer overhead, not model quality or agent execution speed.
+**24-skill snapshot: 27/27 local runs passed.** Nine measured runs per task after warm-up, using Skills CLI 1.11.0, a warm npm cache, and a fresh temporary project for each run. The timings include CLI startup and exclude downloads. This measures installer overhead, not model quality or agent execution speed.
 
 <details>
 <summary><strong>Payload size and how to reproduce</strong></summary>
 
-<img src="benchmarks/footprint.svg" width="880" alt="Instruction file sizes for all 18 ContextKiln skills; 43,387 bytes total" />
+<img src="benchmarks/footprint.svg" width="880" alt="Instruction file sizes for all 24 ContextKiln skills; 55,513 bytes total" />
 
 ```sh
 npx --yes skills@1.11.0 --version
@@ -163,7 +184,7 @@ node benchmarks/run.mjs
 
 ## Compatibility
 
-The same [Agent Skills](https://agentskills.io/specification) files power the portable install and native packages. The [portable checks](scripts/check-installs.mjs) verify installed files, not editor behavior. Codex CLI 0.172.0-alpha.2 installed the local 1.2.0 plugin with all 18 skills. Claude Code was tested on an earlier pack. Cursor, Kiro and Antigravity have native package configurations; OpenCode has a skill catalog. These checks did not run a model or exercise an editor UI.
+The same [Agent Skills](https://agentskills.io/specification) files power the portable install and native packages. The [portable checks](scripts/check-installs.mjs) verify installed files, not editor behavior. Codex CLI 0.172.0-alpha.2 installed the local 1.3.0 plugin with all 24 skills. Claude Code was tested on an earlier pack. Cursor, Kiro and Antigravity have native package configurations; OpenCode has a skill catalog. These checks did not run a model or exercise an editor UI.
 
 Video, screenshot comparison, and live UI controls need corresponding tool access. Every skill has a fallback. [See installation routes](docs/plugins.md) or use the optional [project brief](examples/project-brief.md) to carry context between sessions.
 

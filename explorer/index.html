@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Browse ContextKiln skills and assemble a project kit for your coding agent.">
+  <title>ContextKiln · Workshop</title>
+  <link rel="icon" href="../assets/icon.png">
+  <link rel="stylesheet" href="workshop.css">
+  <script defer src="../lib/install-command.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="workshop.js"></script>
+</head>
+<body>
+  <a class="skip" href="#library">Skip to the skills</a>
+  <header class="masthead">
+    <div class="shell rails">
+      <a class="stamp" href="../README.md" aria-label="ContextKiln README">
+        <img alt="" src="../assets/icon.png" width="38" height="38">
+        <span>ContextKiln<small>OPEN SKILL LIBRARY</small></span>
+      </a>
+      <nav aria-label="Workshop"><a class="kit-link" href="#bench">Your kit</a><a class="repo-link" href="https://github.com/soumyachk101/contextkiln">Source on GitHub</a></nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="hero">
+      <div>
+        <p class="eyebrow">THE WORKSHOP <span aria-hidden="true">/</span> <span id="version"></span></p>
+        <h1>Pick the work.<br><em>Pack the skills.</em></h1>
+        <p class="lead">One skill for a narrow job, a kit for a bigger one. Read the instructions before you take them into your editor.</p>
+      </div>
+      <div class="kiln-plate" aria-hidden="true">
+        <svg class="dial" viewBox="0 0 280 238" fill="none">
+          <circle cx="139" cy="119" r="111" stroke="#6d4531" stroke-dasharray="1 5"/>
+          <circle cx="139" cy="119" r="97" stroke="#4b3126"/>
+          <circle cx="139" cy="119" r="81" stroke="#d38b59"/>
+          <circle cx="139" cy="119" r="66" stroke="#5d4030"/>
+          <path d="M23 119h23m188 0h23M139 3v23m0 186v23" stroke="#c57850"/>
+          <path d="M104 123l24 23 45-52" stroke="#f3ac77" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="plate-mark">CK / FIELD TOOLS</span>
+      </div>
+    </div>
+    <div class="summary-line" id="catalog-summary"></div>
+
+    <noscript><p class="notice">The Workshop needs JavaScript. You can still read the <a href="../README.md#skill-index">skill index</a>.</p></noscript>
+    <p class="notice" id="catalog-error" hidden>The catalog could not load. Keep the full repository together, then reopen this page.</p>
+
+    <div class="workbench">
+      <section id="library" aria-labelledby="library-heading">
+        <p class="eyebrow"><span>01</span> / DISCOVER</p>
+        <h2 id="library-heading">Browse the work</h2>
+
+        <div class="filters">
+          <label>
+            <span>Find a skill</span>
+            <input type="search" id="search" placeholder="Try disappearing selection or keyboard" autocomplete="off">
+          </label>
+          <label>
+            <span>Filter by kit</span>
+            <select id="kit-filter"><option value="">All skills</option></select>
+          </label>
+        </div>
+
+        <div class="catalog-header">
+          <p id="results" role="status" aria-live="polite"></p>
+          <button class="quiet" id="clear-filters" type="button" hidden>Clear filters</button>
+        </div>
+        <div id="skills" class="card-grid"></div>
+        <div id="no-results" class="empty-bench" hidden>
+          <h3>No matches</h3>
+          <p>Try one shorter word or switch to All skills.</p>
+        </div>
+      </section>
+
+      <aside id="bench" aria-labelledby="kit-heading" class="builder">
+        <p class="eyebrow"><span>02</span> / ASSEMBLE</p>
+        <h2 id="kit-heading">Your kit</h2>
+        <div class="preset-row">
+          <label><span>Start from a field kit</span><select id="preset"><option value="">Choose a preset</option></select></label>
+          <button class="accent" id="apply-preset" type="button" disabled>Load kit</button>
+        </div>
+        <p class="kit-hint" id="preset-note">Loading a kit replaces your current selection.</p>
+        <div class="tray-header">
+          <p role="status" id="selected-count">0 selected</p>
+          <button class="quiet" id="clear-kit" type="button" disabled>Clear kit</button>
+        </div>
+        <p class="kit-hint tray-empty" id="empty-kit">Nothing on the bench yet. Add a skill or load a kit.</p>
+        <ul class="picked" id="picked"></ul>
+
+        <div class="install">
+          <p class="eyebrow"><span>03</span> / TAKE IT WITH YOU</p>
+          <label><span>Target editor</span><select id="agent"></select></label>
+          <label>
+            <span>Install source</span>
+            <select id="source">
+              <option value="local">This local checkout</option>
+              <option value="commit">Reviewed GitHub commit</option>
+              <option value="default">GitHub default branch</option>
+            </select>
+          </label>
+          <label id="commit-field" hidden>
+            <span>Full GitHub commit SHA</span>
+            <input id="revision" type="text" autocomplete="off" spellcheck="false" aria-describedby="source-note" maxlength="40">
+          </label>
+          <p class="kit-hint" id="source-note"></p>
+          <label class="command-label">
+            <span>Project install command</span>
+            <textarea id="command" rows="4" readonly spellcheck="false" aria-describedby="command-note"></textarea>
+          </label>
+          <button class="accent copy" id="copy" type="button" disabled>Copy command</button>
+          <p id="copy-status" role="status"></p>
+          <p class="kit-hint" id="command-note">This page creates text only. Review commands before running them in your project.</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="shell foot">
+    <span>CONTEXTKILN / WORKSHOP</span>
+    <a href="../docs/plugins.md">Install and compatibility notes</a>
+  </footer>
+
+  <dialog id="detail" aria-labelledby="detail-heading">
+    <div class="dialog-head">
+      <p class="eyebrow" id="detail-kit"></p>
+      <form method="dialog"><button type="submit" class="quiet" autofocus>Close</button></form>
+    </div>
+    <h2 id="detail-heading"></h2>
+    <div id="detail-body"></div>
+    <div class="dialog-actions">
+      <a id="detail-source" class="quiet" href="../skills/">Open SKILL.md</a>
+      <button id="detail-pick" class="accent" type="button">Add to kit</button>
+    </div>
+  </dialog>
+</body>
+</html>

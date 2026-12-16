@@ -1,5 +1,5 @@
 {
-  "measuredAtUTC": "2026-12-16T10:02:37.488Z",
+  "measuredAtUTC": "2026-12-16T10:25:27.279Z",
   "runtime": {
     "node": "v24.24.0",
     "npm": "11.21.3",
@@ -60,9 +60,17 @@
       "bytes": 2609,
       "sha256": "21bbe113e039ae414213b9900bfd44502f3f8b3eba6c39e9883916994f24f5d3"
     },
+    "async-states": {
+      "bytes": 2066,
+      "sha256": "c4cfdeda36976ed1206bb39316ca4bfee0ba0e4904ecd1931b14fec3ab9fdcd0"
+    },
     "bug-repro": {
       "bytes": 2084,
       "sha256": "bbedacacbeec6cd06067cf36c7a571120a32a13b2b66a203bbf7707804558fbd"
+    },
+    "change-review": {
+      "bytes": 2120,
+      "sha256": "4a4dd4cc76026f0afda4b3ff9cca82b579f58f0863b5fed65f5f63efdca66cf2"
     },
     "change-slices": {
       "bytes": 2469,
@@ -76,6 +84,10 @@
       "bytes": 2643,
       "sha256": "9ad106afc8d8e9af752722e28d5178ee69e26aba6e55d1b77128b7a01ae040f2"
     },
+    "issue-triage": {
+      "bytes": 1910,
+      "sha256": "220a80abd439dbce298f2b207220f210971470a360ff6bfce1c74c1f182e89e9"
+    },
     "keyboard-path": {
       "bytes": 2271,
       "sha256": "a10d8a8f8dc63a802720d6ae59628fdde53ae00b4c5d21c6e446121f1693457e"
@@ -88,6 +100,10 @@
       "bytes": 2068,
       "sha256": "cdc7aa199ba2683a6d551042570bea68e1db74b5be5dae0d26b006e1cc0951ae"
     },
+    "locale-fit": {
+      "bytes": 2005,
+      "sha256": "64bfbdbe0ebaf8c3e3f8428b9ff05af7d7b98dba0e8a951a85a55086a6357bd1"
+    },
     "match-reference": {
       "bytes": 2323,
       "sha256": "d2f11f50f1944db373e7d7dbac29a8da7fdc5778889363251cc1c96bf44ac8c8"
@@ -95,6 +111,10 @@
     "motion-review": {
       "bytes": 2648,
       "sha256": "f745f8eaf0f53eea5e3588f4e58d63c257f40e83de95c01413c1fa52e323a7d5"
+    },
+    "offline-recovery": {
+      "bytes": 2035,
+      "sha256": "f7f35f770fb9accc2ee4d29f9fd3086b5390139a2a1b646a9347e08c66625844"
     },
     "prototypes": {
       "bytes": 2436,
@@ -107,6 +127,10 @@
     "release-evidence": {
       "bytes": 2609,
       "sha256": "2c813d06a9817d67ca61630349cde8164a3bc368e2d4179d5d3190f1deff9f57"
+    },
+    "review-handoff": {
+      "bytes": 1990,
+      "sha256": "fc8f16d5a7e832499f5ced34790f37719f2185389fb5edca1aa64b53c37a4936"
     },
     "rewrite": {
       "bytes": 2052,
@@ -127,37 +151,37 @@
   },
   "samples": {
     "list": [
-      597.17,
-      537.4,
-      512.66,
-      495.51,
-      441.19,
-      443.26,
-      647.32,
-      474.01,
-      482.08
+      599.83,
+      487.84,
+      584.5,
+      628.09,
+      509.91,
+      539.16,
+      506.43,
+      527.66,
+      739.81
     ],
     "one": [
-      543.42,
-      570.96,
-      574.84,
-      612.11,
-      524.48,
-      490.96,
-      529.74,
-      578.42,
-      487.02
+      712.68,
+      560.73,
+      719.06,
+      639.01,
+      573.82,
+      525.23,
+      532.48,
+      585.19,
+      539.97
     ],
     "all": [
-      631.15,
-      531.45,
-      740,
-      600.96,
-      554.89,
-      493.81,
-      599.92,
-      569.71,
-      495.36
+      660.3,
+      722.99,
+      601.42,
+      662.52,
+      595.78,
+      611.74,
+      624.36,
+      718.41,
+      658.9
     ]
   }
 }
