@@ -6,16 +6,16 @@ These are repository installs, not listings in a public store. The plugin has no
 
 ## Pin a revision
 
-The short install commands follow the repository default branch. Pinning `skills@1.11.0` pins the installer, **not** the skill content. Replace `FULL_COMMIT_SHA` below with the 40-character commit ID of the version you reviewed. The commit must already be available on GitHub.
+The short install commands follow the repository default branch and use the latest `skills` CLI release. Replace `FULL_COMMIT_SHA` below with the 40-character commit ID of the version you reviewed. The commit must already be available on GitHub.
 
 ```sh
-npx skills@1.11.0 add soumyachk101/contextkiln@FULL_COMMIT_SHA --skill bug-repro -a codex
+npx skills add soumyachk101/contextkiln@FULL_COMMIT_SHA --skill bug-repro -a codex
 ```
 
 **Testing an unmerged change?** Check out the branch in a folder named `contextkiln` next to your target project. From the target project:
 
 ```sh
-npx skills@1.11.0 add ../contextkiln --skill bug-repro test-matrix release-evidence -a codex
+npx skills add ../contextkiln --skill bug-repro test-matrix release-evidence -a codex
 ```
 
 Or print a command from the checkout. Replace `debug` with a kit or skill name and `codex` with the target agent. The guide only prints; run the resulting command in the target project, not the checkout.
@@ -94,7 +94,7 @@ Use a skills source, not a JavaScript plugin. To follow the GitHub version, add 
 }
 ```
 
-For a fixed revision, replace `main` with a reviewed commit SHA. On versions without HTTP catalogs, install local files with `npx skills@1.11.0 add soumyachk101/contextkiln -a opencode`.
+For a fixed revision, replace `main` with a reviewed commit SHA. On versions without HTTP catalogs, install local files with `npx skills add soumyachk101/contextkiln -a opencode`.
 
 [OpenCode skills sources](https://opencode.ai/docs/skills/#catalogs) · [Catalog](../skills/index.json)
 
@@ -109,7 +109,7 @@ When shipping changed skills, bump the version in all three plugin manifests and
 For a full offline guide check, run `node --test scripts/kiln.test.mjs`. On a POSIX system, you can also test every kit against every portable target in temporary projects after priming npm's cache:
 
 ```sh
-npx --yes skills@1.11.0 --version
+npx --yes skills --version
 node scripts/check-installs.mjs
 ```
 

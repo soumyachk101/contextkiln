@@ -16,15 +16,15 @@ Give your coding agent a way to handle a job you can check: reproduce a bug, rep
 Open a terminal in the project where you want to use the skills. **To choose your editor instead of defaulting to Codex, start here:**
 
 ```sh
-npx skills@1.11.0 add soumyachk101/contextkiln
+npx skills add soumyachk101/contextkiln
 ```
 
 This uses the separate [Skills CLI](https://github.com/vercel-labs/skills) to fetch ContextKiln from GitHub. Choose the skills and supported editors in its prompts. No manual clone or ContextKiln npm install is needed.
 
 | If you want to… | Use this |
 | --- | --- |
-| Choose editors for one project | `npx skills@1.11.0 add soumyachk101/contextkiln` |
-| Choose editors for your user account, across projects | `npx skills@1.11.0 add soumyachk101/contextkiln --global` |
+| Choose editors for one project | `npx skills add soumyachk101/contextkiln` |
+| Choose editors for your user account, across projects | `npx skills add soumyachk101/contextkiln --global` |
 | Browse or install from the released ContextKiln package | `npx contextkiln@1.5.0` |
 | List all supported ContextKiln install targets | `npx contextkiln@1.5.0 agents` |
 | Install a native plugin instead of individual skill files | [Follow your editor’s setup](#native-plugins) |
@@ -90,7 +90,7 @@ A plain `git clone https://github.com/soumyachk101/contextkiln.git` downloads th
 **Web Proof** combines modern browser guidance, fact-checking, and layered storytelling. Install the three skills together from the GitHub catalog and choose your editor in the prompt:
 
 ```sh
-npx skills@1.11.0 add soumyachk101/contextkiln --skill native-upgrade claim-ledger layered-story
+npx skills add soumyachk101/contextkiln --skill native-upgrade claim-ledger layered-story
 ```
 
 Try this in an existing app: “Use native-upgrade to simplify this overlay without changing keyboard behavior. Use claim-ledger to show which supported browsers still need the fallback.”
