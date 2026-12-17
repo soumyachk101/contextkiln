@@ -93,7 +93,7 @@ class Workshop(unittest.TestCase):
                 self.page.get_by_role("button", name="Load kit").click()
                 expect(self.page.locator("#selected-count")).to_have_text("3 selected")
                 expect(self.page.get_by_role("textbox", name="Project install command")).to_have_value(
-                    "npx skills@1.11.0 add ../contextkiln --skill " + " ".join(members) + " -a codex"
+                    "npx skills add ../contextkiln --skill " + " ".join(members) + " -a codex"
                 )
 
     def test_keyboard_detail_reads_source_and_returns_focus(self):
@@ -123,7 +123,7 @@ class Workshop(unittest.TestCase):
         self.page.get_by_role("button", name="Load kit").click()
         expect(self.page.locator("#selected-count")).to_have_text("3 selected")
         expect(field).to_have_value(
-            "npx skills@1.11.0 add ../contextkiln --skill bug-repro test-matrix release-evidence -a codex"
+            "npx skills add ../contextkiln --skill bug-repro test-matrix release-evidence -a codex"
         )
         self.page.get_by_role("button", name="Remove skill: release-evidence").click()
         self.page.get_by_role("button", name="Select skill: keyboard-path").click()
@@ -135,13 +135,13 @@ class Workshop(unittest.TestCase):
         expect(field).to_have_value("")
         sha.fill(DEMO_SHA)
         expect(field).to_have_value(
-            "npx skills@1.11.0 add soumyachk101/contextkiln@"
+            "npx skills add soumyachk101/contextkiln@"
             + DEMO_SHA
             + " --skill bug-repro test-matrix keyboard-path -a cursor"
         )
         self.page.get_by_label("Install source").select_option("default")
         expect(field).to_have_value(
-            "npx skills@1.11.0 add soumyachk101/contextkiln --skill bug-repro test-matrix keyboard-path -a cursor"
+            "npx skills add soumyachk101/contextkiln --skill bug-repro test-matrix keyboard-path -a cursor"
         )
         self.page.get_by_role("button", name="Clear kit").click()
         expect(self.page.locator("#selected-count")).to_have_text("0 selected")
@@ -175,7 +175,7 @@ class Workshop(unittest.TestCase):
         expect(self.page.locator("#copy-status")).to_have_text("Command copied.")
         self.assertEqual(
             self.page.evaluate("globalThis.copiedForTest"),
-            "npx skills@1.11.0 add ../contextkiln --skill keyboard-path -a codex",
+            "npx skills add ../contextkiln --skill keyboard-path -a codex",
         )
 
     def test_narrow_layout_no_overflow_and_mobile_kit_access(self):

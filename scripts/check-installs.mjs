@@ -1,4 +1,4 @@
-// POSIX smoke test. Seed npm's cache with: npx --yes skills@1.11.0 --version
+// POSIX smoke test. Seed npm's cache with: npx --yes skills --version
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync } from 'node:fs'

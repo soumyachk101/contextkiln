@@ -34,10 +34,10 @@ test('all kits and individual skills print only their own names for each target'
   assert.equal(agents.length, 6)
   for (const agent of agents) {
     for (const kit of kits) {
-      assert.equal(command(kit.name, agent), 'npx skills@1.11.0 add soumyachk101/contextkiln --skill ' + kit.skills.join(' ') + ' -a ' + agent)
+      assert.equal(command(kit.name, agent), 'npx skills add soumyachk101/contextkiln --skill ' + kit.skills.join(' ') + ' -a ' + agent)
     }
     for (const skill of skills) {
-      assert.equal(command(skill, agent, 'local'), 'npx skills@1.11.0 add ../contextkiln --skill ' + skill + ' -a ' + agent)
+      assert.equal(command(skill, agent, 'local'), 'npx skills add ../contextkiln --skill ' + skill + ' -a ' + agent)
     }
   }
 })
@@ -45,7 +45,7 @@ test('all kits and individual skills print only their own names for each target'
 test('a reviewed full SHA is preserved verbatim', () => {
   const sha = 'b123'.repeat(10)
   const info = JSON.parse(guide('debug', 'codex', sha, '--json').stdout)
-  assert.equal(info.command, 'npx skills@1.11.0 add soumyachk101/contextkiln@' + sha + ' --skill bug-repro test-matrix release-evidence -a codex')
+  assert.equal(info.command, 'npx skills add soumyachk101/contextkiln@' + sha + ' --skill bug-repro test-matrix release-evidence -a codex')
 })
 
 test('bad input never produces a runnable command', () => {
