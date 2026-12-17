@@ -25,27 +25,28 @@ This uses the separate [Skills CLI](https://github.com/vercel-labs/skills) to fe
 | --- | --- |
 | Choose editors for one project | `npx skills@1.11.0 add soumyachk101/contextkiln` |
 | Choose editors for your user account, across projects | `npx skills@1.11.0 add soumyachk101/contextkiln --global` |
-| Browse or install from the released ContextKiln package | `npx contextkiln@1.4.1` |
-| Try ContextKiln’s 79-target picker | [Run the GitHub source preview](#expanded-picker-github-source) |
+| Browse or install from the released ContextKiln package | `npx contextkiln@1.5.0` |
+| List all supported ContextKiln install targets | `npx contextkiln@1.5.0 agents` |
 | Install a native plugin instead of individual skill files | [Follow your editor’s setup](#native-plugins) |
 
 Choose one route per editor to avoid duplicate skills. The GitHub commands above follow the default branch; [pin a reviewed revision](docs/plugins.md#pin-a-revision) for reproducible installs.
 
 ### Published ContextKiln CLI
 
-[Version 1.4.1](https://www.npmjs.com/package/contextkiln/v/1.4.1) requires Node.js 22.20+. That release bundles 30 skills and 10 field kits; the new Web Proof kit is available from the GitHub source, not npm 1.4.1. Its interactive picker installs **one selected target per run, into the current project**: Claude Code, Codex, Cursor, OpenCode, Kiro CLI, or Antigravity.
+[Version 1.5.0](https://www.npmjs.com/package/contextkiln/v/1.5.0) requires Node.js 22.20+. It bundles **33 skills and 11 field kits**, including Web Proof. The interactive picker offers **79 install targets** from the pinned Skills registry, with search, multi-select, and a separate Global option.
 
 ```sh
-npx contextkiln@1.4.1
+npx contextkiln@1.5.0
 ```
 
-Choose a skill or kit, choose your editor, review the destination, then type `install`. Opening the picker does not install anything. Use these commands when you know what you’re looking for:
+Opening the picker does not install anything. Use these commands when you know what you’re looking for:
 
 ```sh
-npx contextkiln@1.4.1 list
-npx contextkiln@1.4.1 find checkpoint
-npx contextkiln@1.4.1 add backfill-replay --agent cursor
-npx contextkiln@1.4.1 add data --agent claude-code
+npx contextkiln@1.5.0 list
+npx contextkiln@1.5.0 agents
+npx contextkiln@1.5.0 find checkpoint
+npx contextkiln@1.5.0 add backfill-replay --agent cursor
+npx contextkiln@1.5.0 add data --agent claude-code
 ```
 
 `list` and `find` are read-only. `add` accepts a skill or a field-kit ID and previews the project install before asking for confirmation. For scripted project installs, use `--yes` only after reviewing the intended files.
@@ -53,27 +54,21 @@ npx contextkiln@1.4.1 add data --agent claude-code
 If you want the **command** on your PATH without running `npx` every time:
 
 ```sh
-npm install -g contextkiln@1.4.1
+npm install -g contextkiln@1.5.0
 contextkiln list
 ```
 
-That installs the CLI, **not global skills**. For global skills today, use the Skills CLI’s `--global` route above. After installing skills, start a new session in your editor and ask for one by name:
+That installs the CLI, **not global skills**. To install skills across projects, run the picker and select Global for a supported target, or use the separate Skills CLI’s `--global` route above. After installing skills, start a new session in your editor and ask for one by name:
 
 > Use backfill-replay. Show me which rows this job can skip if it stops after a write but before saving its checkpoint. Don't change the database.
 
-### Expanded picker (GitHub source)
-
-The picker on GitHub has **79 targets from the pinned installer registry**, multi-select, and a separate Global option. These features **are not in npm 1.4.1**.
-
-```sh
-npx --package=github:soumyachk101/contextkiln#5ea4ddb6d4c0b37401d64f8f115ae9fc9a5ed836 -- contextkiln
-```
+### Choose targets and install scope
 
 1. Choose a skill or kit. At the target prompt, type `?` for the full list, `/gemini` to search, or select several IDs, such as `claude-code,codex,cursor`.
 2. Press Enter for **Project**, or type `global` to install into supported home directories. Some targets are project-only.
 3. Review the file paths. Type `install` for Project or `install global` for Global. Press Enter instead to cancel.
 
-Append `agents` to the source command to list every target without installing. A catalog entry is not a claim that its native app was tested. [See the standalone CLI reference](docs/npm-cli.md) for scope and file-handling details.
+Run `npx contextkiln@1.5.0 agents` to list every target without installing. A catalog entry is not a claim that its native app was tested. [See the standalone CLI reference](docs/npm-cli.md) for scope and file-handling details.
 
 ### Native plugins
 
@@ -92,7 +87,7 @@ A plain `git clone https://github.com/soumyachk101/contextkiln.git` downloads th
 
 ### Try the Web Proof kit
 
-The GitHub catalog adds **Web Proof** for modern browser features, fact-checking, and layered storytelling. Install the three skills together and choose your editor in the prompt:
+**Web Proof** combines modern browser guidance, fact-checking, and layered storytelling. Install the three skills together from the GitHub catalog and choose your editor in the prompt:
 
 ```sh
 npx skills@1.11.0 add soumyachk101/contextkiln --skill native-upgrade claim-ledger layered-story
