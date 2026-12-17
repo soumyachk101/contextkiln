@@ -9,9 +9,9 @@ Start with what the reference helps a person do. An image can show a layout, not
 
 ## Compare
 
-1. Identify the target view, state, and what to borrow. If the reference is inaccessible, request a screenshot or the specific traits that matter. Don't claim to have seen it.
+1. Identify the target view, state, and what to borrow. Record one trait to preserve in the product, such as the location of its primary action. If the reference is inaccessible, request a screenshot or a description of the relevant traits. Label any comparison based on a description.
 2. Capture the target before editing, using the same viewport, theme, zoom, and representative data where possible. Wait for fonts and stable layout. Note unknowns such as the crop or display scale. Don't stretch one capture to force a match.
-3. Compare side by side. Start with reading order, relative widths and alignment, then type, spacing, color, and states. For each material difference, name its effect and a concrete adjustment. Distinguish measured values from estimates.
+3. Compare side by side. Start with reading order, relative widths and alignment, then type, spacing, color, and states. For each material difference, name its effect and a concrete adjustment. When the image scale is unknown, compare proportions within each frame. Do not equate screenshot pixels with layout units.
 
 ## Adapt and verify
 
@@ -25,4 +25,6 @@ Return the before/after evidence or review findings, the comparison conditions, 
 
 ## Example
 
-“Make our invoice header feel like this checkout” might mean the total should be readable before the item list. Group the amount with the invoice title using the existing type scale. At phone width, check that a long amount wraps without hiding **Pay**. Keep the app's own mark and focus indicator.
+Use match-reference. Compare our invoice header with the attached checkout screenshot. Check how easily the total and Pay action can be found at phone width. Review only.
+
+If the reference groups the total with the title and the target buries it after the items, propose moving the amount above the list. Keep the existing type scale, mark and focus indicator. At 390 px wide, check that a long amount wraps without hiding **Pay**.

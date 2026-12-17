@@ -11,7 +11,7 @@ Take a finite set of synthetic records. Define what counts as one completed effe
 
 1. Trace the selection predicate, ordering, page size, write and checkpoint. Does updating a row remove it from the next query? Is the sort key immutable and unique, or does a page need a tie-breaker? State the cutoff for new arrivals.
 2. Use only a disposable local store with fake downstream effects. Pick a page size smaller than the fixture, leave a short final page and put tied sort values across a boundary if supported. Run uninterrupted and compare the final keys and values to an independently specified expectation.
-3. Reset the fixture. Interrupt immediately after a durable batch write but before progress is saved, then restart from the persisted checkpoint. If both changes share one transaction, test rollback before commit and loss of acknowledgment after commit instead. Don't invent a crash window the storage layer rules out.
+3. Reset the fixture. Interrupt immediately after a durable batch write but before progress is saved. Discard in-memory state and resume only from durable effects and the saved checkpoint. If progress can advance first, test a stop before the corresponding write. If both changes share one transaction, test rollback before commit and loss of acknowledgment after commit instead.
 4. Repeat the finished job once. Compare missing keys, duplicate effects and changed values, not just the number of attempted writes. A repeated assignment can be harmless even if a repeated increment is not. Stop on the first unexplained divergence and preserve the synthetic trace.
 
 ## Output
@@ -20,4 +20,8 @@ Give **boundary | durable effects | saved cursor | result after restart** and th
 
 ## Example
 
-Pending IDs are `1, 2, 3, 4, 5`. Finish the first two. Asking for offset two of the remaining set skips 3 and 4. With fixed input and immutable IDs, continuing after the last completed ID visits 3 and 4 next. Verify the last partial page as well.
+Use backfill-replay. Simulate five IDs in batches of two. Stop between a write and its checkpoint. Compare the restart with a clean run and report skipped or repeated IDs.
+
+- **Shrinking list.** Finish IDs 1 and 2. Offset two over the remaining set returns 5, skipping 3 and 4. With immutable IDs, continuing after ID 2 returns 3 and 4 first.
+- **Restart.** If the first batch was written but its checkpoint was lost, the next attempt can revisit IDs 1 and 2. Count each durable effect. A second attempt is harmless only if the intended effect still occurs once.
+- **Completion.** Compare the uninterrupted, restarted and repeated runs. Include ID 5 on the final partial page.

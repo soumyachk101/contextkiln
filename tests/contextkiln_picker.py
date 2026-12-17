@@ -1,5 +1,11 @@
-"""Run with python3 tests/contextkiln_picker.py on a POSIX cloud runner."""
+"""
+[INPUT]: Drive bin/contextkiln.mjs through a POSIX pseudo-terminal in a temporary project and home.
+[OUTPUT]: Verify prompts, confirmations, installed files and cancellation behavior.
+[POS]: Exercise the interactive install path documented in the README alongside the scripted CLI tests.
+[PROTOCOL]: Update this header on change, then check AGENTS.md
+"""
 import errno
+import json
 import os
 import pty
 import select
@@ -78,11 +84,32 @@ class Picker(unittest.TestCase):
         tty.reply("Editors (Enter to cancel): ", targets)
         tty.reply("Scope (Enter = project, global = home, q = cancel): ", scope)
 
+    def assert_installed(self, tty):
+        # macOS can wait for the PTY reader to drain output before the CLI exits.
+        tty.read(b"Open a new session in the selected editor or CLI to use the skills.")
+        self.assertEqual(tty.proc.wait(timeout=8), 0)
+
     def assert_skill(self, root, folder):
         path = root / folder / "bug-repro" / "SKILL.md"
         assert not path.is_symlink()
         self.assertEqual(path.read_bytes(), (ROOT / "skills/bug-repro/SKILL.md").read_bytes())
         self.assertEqual(list(root.rglob("SKILL.md")).count(path), 1)
+
+    def test_search_skill_and_choose_universal(self):
+        tty = Terminal(["node", str(CLI)], self.project, self.env)
+        self.addCleanup(tty.close)
+        prompt = "Skill or kit (Enter to exit): "
+        tty.reply(prompt, "/checkpoint")
+        results = tty.reply(prompt, "backfill-replay")
+        self.assertIn("backfill-replay", results)
+        self.assertNotIn("keyboard-path", results)
+        self.choose(tty, "universal", "")
+        tty.reply("Type install to approve, or press Enter to cancel: ", "install")
+        tty.read(b"Try this in chat: Use backfill-replay.")
+        self.assert_installed(tty)
+        path = self.project / ".agents/skills/backfill-replay/SKILL.md"
+        self.assertEqual(path.read_bytes(), (ROOT / "skills/backfill-replay/SKILL.md").read_bytes())
+        self.assertEqual(list(self.home.iterdir()), [])
 
     def test_search_number_alias_and_shared_project_path(self):
         tty = self.open()
@@ -94,7 +121,7 @@ class Picker(unittest.TestCase):
         self.assertIn("Editors: Codex, Gemini CLI", preview)
         self.assertIn("Shared skills folder", preview)
         self.assertEqual(preview.count("SKILL.md"), 2)
-        self.assertEqual(tty.proc.wait(timeout=8), 0)
+        self.assert_installed(tty)
         self.assert_skill(self.project, ".agents/skills")
         self.assert_skill(self.project, ".claude/skills")
         self.assertEqual(list(self.home.iterdir()), [])
@@ -105,6 +132,7 @@ class Picker(unittest.TestCase):
         preview = tty.reply("Type install global to approve, or press Enter to cancel: ", "install")
         self.assertIn(str(self.home / ".agents/skills"), preview)
         self.assertIn(str(self.home / ".claude/skills"), preview)
+        tty.read(b"Cancelled. No files were changed.")
         self.assertEqual(tty.proc.wait(timeout=8), 0)
         self.assertEqual(list(self.home.iterdir()), [])
         self.assertEqual(list(self.project.iterdir()), [])
@@ -115,10 +143,33 @@ class Picker(unittest.TestCase):
         preview = tty.reply("Type install global to approve, or press Enter to cancel: ", "install global")
         self.assertIn("Editors: Antigravity, Antigravity CLI", preview)
         self.assertEqual(preview.count("SKILL.md"), 3)
-        self.assertEqual(tty.proc.wait(timeout=8), 0)
+        self.assert_installed(tty)
         for folder in [".agents/skills", ".gemini/config/skills", ".config/opencode/skills"]:
             self.assert_skill(self.home, folder)
         self.assertEqual(len(list(self.home.rglob("SKILL.md"))), 3)
+        self.assertEqual(list(self.project.iterdir()), [])
+
+    def test_all_global_targets_use_only_their_declared_destinations(self):
+        registry = subprocess.check_output(
+            ["node", "-e", "console.log(JSON.stringify(require('skills').getSupportedAgents()))"],
+            cwd=ROOT, env=self.env, text=True,
+        )
+        paths = {
+            target["id"]: Path(target["globalSkillsDir"])
+            for target in json.loads(registry) if target.get("globalSkillsDir")
+        }
+        self.assertTrue(paths)
+        for folder in paths.values():
+            self.assertIn(self.home, folder.parents)
+        tty = self.open()
+        self.choose(tty, ",".join(paths), "global")
+        tty.reply("Type install global to approve, or press Enter to cancel: ", "install global")
+        self.assert_installed(tty)
+        expected = {folder / "bug-repro/SKILL.md" for folder in paths.values()}
+        self.assertEqual(set(self.home.rglob("SKILL.md")), expected)
+        source = (ROOT / "skills/bug-repro/SKILL.md").read_bytes()
+        for path in expected:
+            self.assertEqual(path.read_bytes(), source)
         self.assertEqual(list(self.project.iterdir()), [])
 
     def test_rejects_existing_global_skill_before_writing_any_target(self):

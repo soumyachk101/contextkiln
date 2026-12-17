@@ -1,6 +1,6 @@
 {
   "name": "contextkiln",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "description": "Browse and install ContextKiln’s portable coding-agent skills and field kits.",
   "bin": {
     "contextkiln": "bin/contextkiln.mjs"
@@ -9,6 +9,7 @@
   "files": [
     "bin/contextkiln.mjs",
     "field-kits.json",
+    "lib/catalog.mjs",
     "lib/install-command.js",
     "skills/index.json",
     "skills/*/SKILL.md",
@@ -19,7 +20,9 @@
     "node": ">=22.20.0"
   },
   "scripts": {
-    "test": "node --test scripts/kiln.test.mjs tests/contextkiln-cli.test.mjs"
+    "test": "node --test scripts/kiln.test.mjs tests/contextkiln-cli.test.mjs tests/npm-release.test.mjs",
+    "catalog": "node scripts/explorer-data.mjs",
+    "test:installs": "node scripts/check-installs.mjs"
   },
   "dependencies": {
     "skills": "1.11.0"

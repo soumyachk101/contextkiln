@@ -11,7 +11,7 @@ Two archive digests disagree. First establish that the builds were meant to be i
 
 1. Pin the source tree, lockfile, toolchain, build flags, target architecture and relevant locale or clock settings. Record only known non-sensitive inputs. If sources differ, label the comparison a revision diff rather than evidence of nondeterminism.
 2. Prefer existing authorized artifacts. If a rebuild is requested, inspect the build steps first and use separate disposable directories with matching inputs, no deployment credentials and no publishing or signing. Repeat under the same conditions before varying one factor.
-3. Compute a digest for each original artifact. Compare member lists, order, modes, timestamps and per-file content hashes with read-only inspection tools. Check for duplicate paths before indexing by name. Do not execute archive contents or unpack unfamiliar archives into a workspace.
+3. Compute a digest for each original artifact with the same algorithm. Compare member lists, order, file types, link targets, modes, timestamps and content hashes with read-only inspection tools. Keep duplicate paths in archive order and compare each occurrence. Do not execute archive contents or unpack unfamiliar archives into a workspace.
 4. Locate the earliest divergent intermediate. If a payload differs, compare the smallest changed file for generated paths, random IDs or ordering. If contents agree, check container metadata and compression settings. Test a candidate cause by changing just that input and recording whether the difference follows it.
 
 ## Output
@@ -20,4 +20,6 @@ Report **input held fixed | variable | first differing layer | evidence**. Disti
 
 ## Example
 
-Two builds contain the same scripts and data. One marks the launcher executable and the other does not. Text hashes match, but the mode difference can stop the installed command from running. Report the launcher mode before blaming the archive timestamp.
+Use build-drift. Compare these two release archives from the same commit. Find the first difference in contents, modes or metadata and explain its effect. Preserve both files.
+
+Suppose the launcher has the same content hash in both archives, but its mode changes from `0755` to `0644`. Direct execution can fail on systems that preserve those permissions. Compare the mode before packaging to distinguish a build change from an archive writer change.

@@ -1,10 +1,16 @@
+/**
+ * [INPUT]: Launches the CLI against disposable project and home directories.
+ * [OUTPUT]: Checks offline discovery, portable instructions, previews, copies and refusals.
+ * [POS]: Covers noninteractive use alongside the terminal picker tests.
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { lstatSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const base = new URL('../', import.meta.url)
 const file = path => fileURLToPath(new URL(path, base))
@@ -27,7 +33,7 @@ function sandbox(t) {
   return {
     project, home, root,
     run(args, cwd = project) {
-      return spawnSync(process.execPath, ['--import', offline, file('bin/contextkiln.mjs'), ...args], {
+      return spawnSync(process.execPath, ['--import', pathToFileURL(offline).href, file('bin/contextkiln.mjs'), ...args], {
         cwd, encoding: 'utf8', timeout: 15000,
         env: { ...process.env, HOME: home, USERPROFILE: home, XDG_CONFIG_HOME: join(home, '.config'),
           FETCH_MARK: fetchMark, CI: '1', NO_COLOR: '1', DO_NOT_TRACK: '1' },
@@ -73,6 +79,66 @@ test('unreviewed noninteractive add is only a preview, including when install co
   for (const name of kit.skills) assert.ok(r.stdout.includes(name))
   assert.match(r.stderr, /No files were changed/)
   assert.deepEqual(readdirSync(s.project), ['skills.config.yaml'])
+  assert.deepEqual(readdirSync(s.home), [])
+  s.noNetwork()
+})
+
+test('show prints the skill or kit prompts and prompt exports the exact Markdown body', t => {
+  const s = sandbox(t)
+  const debug = s.run(['show', 'debug'])
+  assert.equal(debug.status, 0, debug.stderr)
+  for (const name of kit.skills) assert.ok(debug.stdout.includes('Use ' + name + '. '))
+  const single = s.run(['show', 'bug-repro'])
+  assert.equal(single.status, 0, single.stderr)
+  assert.equal(single.stdout.includes('Use test-matrix.'), false)
+  for (const { name } of catalog.skills) {
+    const result = s.run(['prompt', name])
+    assert.equal(result.status, 0, result.stderr)
+    const text = readFileSync(file('skills/' + name + '/SKILL.md'), 'utf8').replaceAll('\r\n', '\n')
+    assert.equal(result.stdout, text.split('\n---\n').slice(1).join('\n---\n').trim() + '\n')
+  }
+  for (const args of [['prompt', 'debug'], ['prompt', '../index'], ['show', 'missing'], ['show', 'debug', '--yes']]) {
+    const r = s.run(args)
+    assert.equal(r.status, 1)
+    assert.equal(r.stdout, '')
+  }
+  s.clean()
+  s.noNetwork()
+})
+
+test('tool search and dry runs keep the filesystem empty even with several targets', t => {
+  const s = sandbox(t)
+  const matches = s.run(['agents', 'Copilot', 'github'])
+  assert.equal(matches.status, 0, matches.stderr)
+  assert.match(matches.stdout, /GitHub Copilot \(github-copilot\)/)
+  assert.doesNotMatch(matches.stdout, /Gemini CLI/)
+  assert.match(s.run(['agents', 'no-such-tool']).stdout, /contextkiln prompt/)
+  const preview = s.run(['add', 'debug', '-a', 'gemini,github-copilot,universal,windsurf', '--dry-run'])
+  assert.equal(preview.status, 0, preview.stderr)
+  assert.match(preview.stdout, /Shared skills folder/)
+  assert.equal(preview.stdout.match(/SKILL\.md/g).length, kit.skills.length * 2)
+  assert.match(preview.stdout, /No files were changed/)
+  s.clean()
+  s.noNetwork()
+})
+
+test('multi-tool add validates every choice before copying and deduplicates shared paths', t => {
+  const s = sandbox(t)
+  for (const id of ['amp,', 'amp,unknown', 'amp,,zed', 'zed,*', 'universal,../home']) {
+    assert.equal(s.run(['add', 'debug', '-a', id, '--yes']).status, 1)
+  }
+  assert.equal(s.run(['add', 'debug', '-a', 'zed', '--yes', '--dry-run']).status, 1)
+  s.clean()
+  const result = s.run(['add', 'debug', '-a', 'universal,zed,gemini,gemini-cli,windsurf,eve', '--yes'])
+  assert.equal(result.status, 0, result.stderr)
+  assert.match(result.stdout, /Editors: Universal, Zed, Gemini CLI\n/)
+  assert.match(result.stdout, /Use bug-repro\./)
+  for (const folder of ['.agents', '.windsurf', 'agent']) {
+    assert.deepEqual(readdirSync(join(s.project, folder, 'skills')).sort(), names)
+  }
+  const blocked = s.run(['add', 'debug', '-a', 'openclaw,windsurf', '--yes'])
+  assert.equal(blocked.status, 1)
+  assert.throws(() => lstatSync(join(s.project, 'skills')), { code: 'ENOENT' })
   assert.deepEqual(readdirSync(s.home), [])
   s.noNetwork()
 })

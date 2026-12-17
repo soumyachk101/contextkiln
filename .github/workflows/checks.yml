@@ -1,0 +1,39 @@
+# [INPUT]: Test the checked-out commit with the locked npm dependencies.
+# [OUTPUT]: Report CLI, catalog, terminal and file installation checks.
+# [POS]: Run before merge with read access. Publishing stays in publish.yml.
+# [PROTOCOL]: Update this header on change, then check AGENTS.md
+name: ContextKiln checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Test on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: '22.20.0'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - name: Verify the interactive picker
+        if: runner.os != 'Windows'
+        run: python3 tests/contextkiln_picker.py
+      - name: Check both installers across the pinned registry
+        if: runner.os == 'Linux'
+        run: npm run test:installs

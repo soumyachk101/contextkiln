@@ -1,3 +1,9 @@
+/**
+ * [INPUT]: Exercises the release helpers with isolated metadata, pack reports and workflow YAML.
+ * [OUTPUT]: Checks release gates, payload membership and staging permissions.
+ * [POS]: Guards the boundary between local validation and the release workflow.
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -83,7 +89,7 @@ test('pack report matches the canonical allowlist; unexpected files, paths and v
   const files = [
     'README.md', 'package.json', 'npm-shrinkwrap.json', 'bin/contextkiln.mjs', 'docs/npm-cli.md',
     'LICENSE',
-    'field-kits.json', 'lib/install-command.js', 'skills/index.json', 'skills/bug-repro/SKILL.md',
+    'field-kits.json', 'lib/catalog.mjs', 'lib/install-command.js', 'skills/index.json', 'skills/bug-repro/SKILL.md',
   ].map(path => ({ path, mode: path.startsWith('bin/') ? 0o755 : 0o644 }))
   const report = { name: 'contextkiln', version: '1.3.1', filename: 'contextkiln-1.3.1.tgz', files }
   assert.equal(checkPack([report], ['bug-repro'], '1.3.1'), report)
@@ -91,7 +97,7 @@ test('pack report matches the canonical allowlist; unexpected files, paths and v
   assert.throws(() => checkPack([{ ...report, filename: '../contextkiln-1.3.1.tgz' }], ['bug-repro'], '1.3.1'))
   assert.throws(() => checkPack([{ ...report, version: '1.3.0' }], ['bug-repro'], '1.3.1'))
   assert.throws(() => checkPack([{ ...report, files: [...files, { path: '.npmrc' }] }], ['bug-repro'], '1.3.1'), /unexpected/)
-  for (const missing of ['README.md', 'LICENSE']) {
+  for (const missing of ['README.md', 'LICENSE', 'lib/catalog.mjs', 'lib/install-command.js']) {
     assert.throws(() => checkPack([{ ...report, files: files.filter(file => file.path !== missing) }], ['bug-repro'], '1.3.1'), /missing/)
   }
   assert.throws(() => checkPack([{ ...report, files: files.map(file => ({ ...file, mode: 0o644 })) }], ['bug-repro'], '1.3.1'))

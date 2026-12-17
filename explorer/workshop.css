@@ -1,3 +1,9 @@
+/**
+ * [INPUT]: Uses Workshop markup and selection states from workshop.js.
+ * [OUTPUT]: Provides responsive library, builder and dialog layouts with visible focus.
+ * [POS]: Supplies all styling for the offline index.html entry point.
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
 :root {
   color-scheme: dark;
   --bg: #13110f;
@@ -155,11 +161,11 @@ select { padding-right: 1.25rem; }
 .empty-bench h3 { margin-bottom: .4rem; }
 .empty-bench { color: var(--ink); }
 .install { margin-top: 1.3rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
-.install label + label, .command-label { margin-top: .8rem; }
-#command { font: .78rem/1.6 var(--mono); resize: vertical; overflow-wrap: anywhere; }
+.install label + label, .install p + label { margin-top: .8rem; }
+textarea { font: .78rem/1.6 var(--mono); resize: vertical; overflow-wrap: anywhere; }
 .copy { width: 100%; margin-top: .65rem; }
-#copy-status { color: var(--heat); font-size: .79rem; margin-top: .5rem; }
-#copy-status:empty { margin: 0; }
+.copy-status { color: var(--heat); font-size: .79rem; margin-top: .5rem; }
+.copy-status:empty { margin: 0; }
 .foot { border-top: 1px solid var(--line); padding-block: 1.25rem 2.2rem; gap: .7rem; color: var(--muted); font: .7rem var(--mono); }
 .foot a { min-height: 44px; display: inline-flex; align-items: center; }
 dialog {
@@ -176,6 +182,11 @@ dialog::backdrop { background: #0c0908d9; }
 dialog h2 { color: var(--paper); overflow-wrap: anywhere; }
 .dialog-head { gap: 1rem; margin-bottom: .45rem; }
 .dialog-head .eyebrow { margin: 0; }
+.prompt { margin-top: 1.25rem; }
+#prompt { display: block; field-sizing: content; }
+.prompt-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .7rem; }
+#copy-instructions { border-color: var(--line); }
+#instructions { margin-top: .6rem; }
 #detail-body { font-size: .94rem; line-height: 1.6; overflow-wrap: anywhere; }
 #detail-body h3, #detail-body h4 { color: var(--paper); margin-top: 1.3rem; }
 #detail-body p { margin-top: .85rem; }
@@ -202,6 +213,7 @@ dialog pre { overflow: auto; border: 1px solid var(--line); padding: .65rem; }
   .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
 }
 @media (max-width: 455px) {
+  .prompt-actions > * { flex-grow: 1; }
   .card-grid { grid-template-columns: minmax(0, 1fr); }
   .rails { min-height: 4.2rem; gap: .3rem; }
   .stamp small { display: none; }

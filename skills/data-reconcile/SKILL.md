@@ -10,9 +10,9 @@ Define the unit of comparison: one row per order, one event per revision, or a g
 ## Compare in layers
 
 1. Pin the two snapshots, filters and common cutoff. List expected exclusions and transformations. If writes continued between snapshots, separate records outside the common window from mismatches. Without a stable window, label the result provisional.
-2. Use authorized read-only inputs or synthetic samples. Count absent and repeated keys on **each** side before joining. A map that keeps only the last row hides duplicates; a many-to-many join can invent mismatches. If repeats are legitimate, compare multiplicities or use a finer key.
+2. Use authorized read-only inputs or synthetic samples. Set aside rows without a usable key. Count repeated keys on **each** side before joining. A map that keeps only the last row hides duplicates. A many-to-many join can invent mismatches. If repeats are legitimate, compare multiplicities or use a finer key.
 3. Partition keys into source-only, destination-only and shared. Compare the shared singletons field by field against the agreed transformation. Account for time zones, units and rounding only where the contract requires them. Keep zero, null and empty text distinct unless explicitly mapped.
-4. Cross-check the counts against the original rows. Report duplicate groups separately from excess copies. For large inputs, compare counts by stable partitions and drill into a mismatch. Don't call an entire partition identical from a sample or a matching sum.
+4. Check each side against **input rows = excluded rows + unkeyed rows + distinct included keys + excess copies**. For each repeated key count only copies beyond the first as excess. For large inputs, split by a stable key so every copy lands in the same partition. Do not infer complete agreement from a sample or a matching sum.
 
 ## Output
 
@@ -20,4 +20,6 @@ Return **snapshot scope | key | missing | extra | repeated | changed | not compa
 
 ## Example
 
-Source rows are `A:4, B:7, C:7`; the copy holds `A:4, B:7, B:7`. Both sides have three rows totaling 18. C is missing, B has one excess copy and there are no new keys. A dictionary comparison alone would lose the second B.
+Use data-reconcile. Compare source rows A=4, B=7, C=7 with destination rows A=4, B=7, B=7. Explain why totals agree and report discrepancies by key without changing data.
+
+Both sides have three rows totaling 18. C is missing. The destination has two distinct keys plus one excess copy of B. It has no new keys. Compare A directly and report B as a duplicate group. Choosing either B silently would hide the discrepancy.

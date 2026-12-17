@@ -1,11 +1,17 @@
-/* Offline catalog and command chooser. No fetch, storage, or command execution. */
+/**
+ * [INPUT]: Reads the local catalog and delegates project commands to the shared formatter.
+ * [OUTPUT]: Filters skills and tools, previews commands and exports prompts or Markdown instructions.
+ * [POS]: Runs from index.html without fetching, persisting selections or executing commands.
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
 ;(function () {
   'use strict'
 
   const get = id => document.getElementById(id)
   const catalog = globalThis.ContextKilnCatalog
   const install = globalThis.ContextKilnInstall
-  if (!catalog || !install) {
+  if (!catalog?.agents?.length || catalog.agents.length !== install?.agents?.length ||
+      catalog.agents.some(({ id }, i) => id !== install.agents[i])) {
     get('catalog-error').hidden = false
     return
   }
@@ -13,6 +19,7 @@
   const search = get('search')
   const filter = get('kit-filter')
   const preset = get('preset')
+  const agentSearch = get('agent-search')
   const agent = get('agent')
   const source = get('source')
   const revision = get('revision')
@@ -21,12 +28,15 @@
   const detailPick = get('detail-pick')
   const copy = get('copy')
   const copyStatus = get('copy-status')
+  const prompt = get('prompt')
+  const instructions = get('instructions')
+  const promptStatus = get('prompt-status')
   const picked = new Set()
   const skills = new Map(catalog.skills.map(skill => [skill.name, skill]))
   const groups = new Map(catalog.kits.flatMap(kit => kit.skills.map(name => [name, kit.name])))
   const kits = new Map(catalog.kits.map(kit => [kit.name, kit]))
-  const labels = ['Claude Code', 'Codex', 'Cursor', 'OpenCode', 'Kiro CLI', 'Antigravity']
   const cards = new Map()
+  let selectedAgent = 'codex'
   let active = ''
   let opener = null
 
@@ -40,13 +50,41 @@
   const words = value => value.toLowerCase().trim().split(/\s+/).filter(Boolean)
 
   get('version').textContent = 'v' + catalog.version
-  get('catalog-summary').textContent = skills.size + ' SKILLS   /   ' + kits.size + ' FIELD KITS   /   ' + install.agents.length + ' EDITOR TARGETS'
+  get('catalog-summary').textContent = skills.size + ' SKILLS   /   ' + kits.size + ' FIELD KITS   /   ' + catalog.agents.length + ' INSTALL TARGETS'
   for (const kit of kits.values()) {
     filter.add(new Option(title(kit.name), kit.name))
     preset.add(new Option(title(kit.name), kit.name))
   }
-  install.agents.forEach((name, i) => agent.add(new Option(labels[i], name)))
-  agent.value = 'codex'
+
+  function updateAgents() {
+    const parts = words(agentSearch.value)
+    const matches = catalog.agents.filter(({ name, id }) => {
+      const text = (name + ' ' + id).toLowerCase()
+      return parts.every(part => text.includes(part))
+    })
+    // Filtering must never switch the command to a different tool by itself.
+    agent.replaceChildren(...matches.map(({ name, id }) => new Option(name, id)))
+    agent.disabled = matches.length === 0
+    agent.value = selectedAgent
+    if (!agent.value) {
+      const placeholder = new Option(matches.length ? 'Choose a matching tool' : 'No matching tools', '')
+      placeholder.disabled = true
+      agent.prepend(placeholder)
+      agent.value = ''
+    }
+    updateTarget()
+  }
+
+  function updateTarget() {
+    if (agent.value) selectedAgent = agent.value
+    const count = agent.querySelectorAll('option:enabled').length
+    const label = count + (count === 1 ? ' match' : ' matches')
+    let hint = agent.value ? 'ID ' + agent.value : 'Choose a tool to continue.'
+    if (agent.value === 'universal') hint = 'Universal requires a tool that reads .agents/skills.'
+    get('agent-status').textContent = count ? label + ' · ' + hint
+      : 'No match. Clear the search or open Read skill and choose Copy instructions for chat.'
+    updateCommand()
+  }
 
   function buildCards() {
     const fragment = document.createDocumentFragment()
@@ -127,6 +165,12 @@
       default: 'Follows the default branch. Skills from an unmerged branch may not be available there.',
     }[mode]
     copyStatus.textContent = ''
+    if (!agent.value) {
+      field.value = ''
+      field.placeholder = 'Choose a target editor or CLI.'
+      copy.disabled = true
+      return
+    }
     try {
       field.value = install.format([...picked], agent.value, mode === 'local' ? 'local' : mode === 'commit' ? pin : undefined)
       copy.disabled = false
@@ -174,16 +218,26 @@
     get('detail-heading').textContent = skill.name
     get('detail-kit').textContent = 'SKILL / ' + groups.get(skill.name).toUpperCase()
     get('detail-source').href = '../skills/' + skill.name + '/SKILL.md'
+    const download = get('download-skill')
+    download.download = skill.name + '.md'
+    download.href = 'data:text/markdown;charset=utf-8,' + encodeURIComponent(skill.body + '\n')
+    prompt.value = skill.prompt
+    instructions.value = skill.body
+    promptStatus.textContent = ''
     const body = get('detail-body')
     body.replaceChildren(node('p', skill.description, 'detail-description'))
-    markdown(body, skill.body)
+    markdown(body, skill.body.replace(skill.prompt, ''))
     detailPick.textContent = picked.has(active) ? 'Remove from kit' : 'Add to kit'
     detail.showModal()
+    detail.scrollTop = 0
   }
 
   detailPick.addEventListener('click', () => toggle(active))
   detail.addEventListener('close', () => {
     active = ''
+    prompt.value = ''
+    instructions.value = ''
+    instructions.hidden = true
     opener?.focus()
     opener = null
   })
@@ -214,25 +268,32 @@
     updatePicked()
     preset.focus()
   })
-  agent.addEventListener('change', updateCommand)
+  agentSearch.addEventListener('input', updateAgents)
+  agent.addEventListener('change', updateTarget)
   source.addEventListener('change', updateCommand)
   revision.addEventListener('input', updateCommand)
-  copy.addEventListener('click', async () => {
-    if (!field.value) return
-    const attempted = field.value
+  async function copyText(input, status, label) {
+    if (!input.value) return
+    if (status === promptStatus) instructions.hidden = true
+    const attempted = input.value
     try {
-      if (!navigator.clipboard) throw Error('Clipboard unavailable')
       await navigator.clipboard.writeText(attempted)
-      if (field.value === attempted) copyStatus.textContent = 'Command copied.'
+      if (input.value === attempted) status.textContent = label + ' copied.'
     } catch {
-      if (field.value !== attempted) return
-      field.focus()
-      field.select()
-      copyStatus.textContent = 'Clipboard unavailable. The command is selected; copy it manually.'
+      if (input.value !== attempted) return
+      input.hidden = false
+      input.focus()
+      input.select()
+      status.textContent = input === instructions ? 'Clipboard unavailable. Copy the selected instructions manually.'
+        : 'Clipboard unavailable. The ' + label.toLowerCase() + ' is selected; copy it manually.'
     }
-  })
+  }
+  copy.addEventListener('click', () => copyText(field, copyStatus, 'Command'))
+  get('copy-prompt').addEventListener('click', () => copyText(prompt, promptStatus, 'Prompt'))
+  get('copy-instructions').addEventListener('click', () => copyText(instructions, promptStatus, 'Instructions'))
 
   buildCards()
+  updateAgents()
   updateFilters()
   updatePicked()
 })()

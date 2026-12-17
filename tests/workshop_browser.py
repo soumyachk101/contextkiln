@@ -1,12 +1,14 @@
-"""Optional, isolated browser checks of the real Workshop file.
-
-Install Playwright in a test environment and run its Chromium installer first.
-The Workshop itself does not need Python, Playwright, or downloaded packages.
+"""
+[INPUT]: Loads explorer/index.html from disk through Playwright and Chromium.
+[OUTPUT]: Checks filtering, keyboard access, project commands, prompts and Markdown downloads.
+[POS]: Exercises the offline browser path separately from the CLI installation tests.
+[PROTOCOL]: Update this header on change, then check AGENTS.md
 """
 import json
 import os
 from pathlib import Path
 import unittest
+from urllib.parse import unquote
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -53,6 +55,15 @@ class Workshop(unittest.TestCase):
     def open(self):
         self.page.goto(ENTRY)
         expect(self.page.get_by_role("heading", name="Browse the work")).to_be_visible()
+        expect(self.page.locator("#catalog-error")).to_be_hidden()
+
+    def mock_clipboard(self):
+        # Replace only this page's clipboard so no test writes to the OS clipboard.
+        self.context.add_init_script(
+            """Object.defineProperty(navigator, 'clipboard', {
+              value: {writeText: async (text) => {globalThis.copiedForTest = text}}
+            })"""
+        )
 
     def test_local_file_catalog_filter_and_empty_state(self):
         self.open()
@@ -95,6 +106,40 @@ class Workshop(unittest.TestCase):
                 expect(self.page.get_by_role("textbox", name="Project install command")).to_have_value(
                     "npx skills add ../contextkiln --skill " + " ".join(members) + " -a codex"
                 )
+
+    def test_tool_registry_and_search_preserve_explicit_selection(self):
+        self.open()
+        self.page.get_by_role("button", name="Select skill: bug-repro").click()
+        target = self.page.get_by_label("Target editor")
+        search = self.page.get_by_label("Find a tool by name or ID")
+        command = self.page.get_by_label("Project install command")
+        copy = self.page.get_by_role("button", name="Copy command")
+        tools = self.page.evaluate("ContextKilnCatalog.agents.map(a => [a.id, a.name])")
+        self.assertEqual(
+            target.evaluate("el => Array.from(el.options, o => [o.value, o.text])"),
+            tools,
+        )
+        expect(target).to_have_value("codex")
+        search.fill("CoPiLot GitHub")
+        expect(target).to_have_value("")
+        expect(copy).to_be_disabled()
+        expect(command).to_have_value("")
+        target.select_option("github-copilot")
+        expect(command).to_have_value("npx skills add ../contextkiln --skill bug-repro -a github-copilot")
+        search.fill("no-such-target")
+        expect(target).to_be_disabled()
+        expect(copy).to_be_disabled()
+        expect(self.page.locator("#agent-status")).to_contain_text("Copy instructions")
+        search.fill("")
+        expect(target).to_have_value("github-copilot")
+        expect(copy).to_be_enabled()
+        search.fill("gemini-cli")
+        target.select_option("gemini-cli")
+        expect(command).to_have_value("npx skills add ../contextkiln --skill bug-repro -a gemini-cli")
+        search.fill("")
+        target.select_option("universal")
+        expect(self.page.locator("#agent-status")).to_contain_text(".agents/skills")
+        expect(command).to_have_value("npx skills add ../contextkiln --skill bug-repro -a universal")
 
     def test_keyboard_detail_reads_source_and_returns_focus(self):
         self.open()
@@ -162,13 +207,66 @@ class Workshop(unittest.TestCase):
         expect(field).to_be_focused()
         self.assertTrue(field.evaluate("(el) => el.selectionEnd === el.value.length && el.selectionStart === 0"))
 
+    def test_copy_skill_prompt_or_full_instructions_without_installing(self):
+        self.mock_clipboard()
+        self.open()
+        for skill in ("bug-repro", "keyboard-path"):
+            with self.subTest(skill=skill):
+                self.page.get_by_role("button", name="Read skill: " + skill).click()
+                body = ROOT.joinpath("skills", skill, "SKILL.md").read_text().split("\n---\n", 1)[1].strip()
+                prompt = next(line for line in body.splitlines() if line.startswith("Use " + skill + ". "))
+                expect(self.page.get_by_label("Chat prompt")).to_have_value(prompt)
+                expect(self.page.locator("#detail-body")).not_to_contain_text(prompt)
+                status = self.page.locator("#prompt-status")
+                expect(status).to_be_empty()
+                self.page.get_by_role("button", name="Copy prompt").click()
+                expect(status).to_have_text("Prompt copied.")
+                self.assertEqual(self.page.evaluate("globalThis.copiedForTest"), prompt)
+                self.page.get_by_role("button", name="Copy instructions").click()
+                expect(status).to_have_text("Instructions copied.")
+                self.assertEqual(self.page.evaluate("globalThis.copiedForTest"), body)
+                self.page.get_by_role("button", name="Close").click()
+        expect(self.page.locator("#selected-count")).to_have_text("0 selected")
+
+    def test_plain_markdown_links_and_mobile_download(self):
+        self.page.set_viewport_size({"width": 320, "height": 680})
+        self.open()
+        paths = sorted(ROOT.glob("skills/*/SKILL.md"))
+        self.assertEqual(len(paths), SKILL_COUNT)
+        for path in paths:
+            skill = path.parent.name
+            with self.subTest(skill=skill):
+                self.page.get_by_role("button", name="Read skill: " + skill, exact=True).click()
+                dialog = self.page.get_by_role("dialog", name=skill)
+                self.assertTrue(dialog.evaluate("el => el.scrollWidth <= el.clientWidth"))
+                link = dialog.get_by_role("link", name="Download .md")
+                expect(link).to_have_attribute("download", skill + ".md")
+                media, data = link.get_attribute("href").split(",", 1)
+                self.assertEqual(media, "data:text/markdown;charset=utf-8")
+                body = path.read_text(encoding="utf-8").split("\n---\n", 1)[1].strip() + "\n"
+                self.assertEqual(unquote(data), body)
+                if skill == "bug-repro":
+                    with self.page.expect_download() as saved:
+                        link.click()
+                    self.assertEqual(saved.value.suggested_filename, skill + ".md")
+                    self.assertEqual(saved.value.path().read_bytes(), body.encode("utf-8"))
+                dialog.get_by_role("button", name="Close").click()
+
+    def test_manual_instruction_copy_fallback_on_mobile(self):
+        self.context.add_init_script("Object.defineProperty(navigator, 'clipboard', {value: undefined})")
+        self.page.set_viewport_size({"width": 320, "height": 680})
+        self.open()
+        self.page.get_by_role("button", name="Read skill: bug-repro").click()
+        self.page.get_by_role("button", name="Copy instructions").click()
+        instructions = self.page.get_by_label("Full instructions")
+        expect(instructions).to_be_focused()
+        self.assertTrue(instructions.evaluate("el => el.selectionStart === 0 && el.selectionEnd === el.value.length"))
+        self.page.get_by_role("button", name="Copy prompt").click()
+        expect(instructions).to_be_hidden()
+        expect(self.page.get_by_label("Chat prompt")).to_be_focused()
+
     def test_copy_control_supplies_exact_command_on_success(self):
-        # Replace the API only in this test so the OS clipboard is never touched.
-        self.context.add_init_script(
-            """Object.defineProperty(navigator, 'clipboard', {
-              value: {writeText: async (text) => {globalThis.copiedForTest = text}}
-            })"""
-        )
+        self.mock_clipboard()
         self.open()
         self.page.get_by_role("button", name="Select skill: keyboard-path").click()
         self.page.get_by_role("button", name="Copy command").click()

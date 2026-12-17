@@ -1,144 +1,241 @@
-# ContextKiln
+<h1 align="center">
+  <picture>
+    <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/soumyachk101/contextkiln/main/assets/cover-mobile.webp" />
+    <img src="https://raw.githubusercontent.com/soumyachk101/contextkiln/main/assets/cover.webp" width="100%" alt="ContextKiln" />
+  </picture>
+</h1>
 
-<picture>
-  <source media="(max-width: 600px)" srcset="assets/cover-mobile.svg" />
-  <img src="assets/cover.svg" width="880" alt="Make the work checkable. ContextKiln: 33 skills, 11 field kits." />
-</picture>
+<p align="center">
+  <a href="https://www.npmjs.com/package/contextkiln"><img src="https://img.shields.io/npm/v/contextkiln?label=npm&amp;labelColor=0b2030&amp;color=ff873e" alt="npm version" /></a>
+  <a href="https://www.npmjs.com/package/contextkiln?activeTab=versions"><img src="https://img.shields.io/npm/dw/contextkiln?label=downloads&amp;labelColor=0b2030&amp;color=ffc979" alt="Weekly npm downloads" /></a>
+  <a href="https://github.com/soumyachk101/contextkiln/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/contextkiln?label=license&amp;labelColor=0b2030&amp;color=ffe6bc" alt="MIT license" /></a>
+</p>
 
-**33 skills, 11 field kits for Claude Code, Codex, Cursor, OpenCode, Kiro CLI, Antigravity, and other supported tools.**
+<img align="right" src="https://raw.githubusercontent.com/soumyachk101/contextkiln/main/assets/logo.webp" width="72" alt="" />
 
-Give your coding agent a way to handle a job you can check: reproduce a bug, replay an interrupted backfill, or inspect the files users actually receive. Each skill is a readable Markdown instruction file. Installing one does not run it.
+**33 skills, 11 field kits, 79 install targets.** ContextKiln gives coding agents reusable Markdown instructions. Reproduce a bug, test a keyboard interaction or find the records a migration skipped. Each skill includes a prompt and a way to check the result.
 
-[Install](#install) · [Field kits](#field-kits) · [Try a runnable example](#try-the-data-kit) · [Offline Workshop](#open-the-workshop) · [Skill index](#skill-index) · [Benchmarks](#installer-benchmark) · [MIT License](#license)
+[Install](#install) · [Chat commands](#chat-commands) · [Supported tools](#supported-tools) · [Field kits](#field-kits) · [Skill index](#skill-index) · [Workshop](#open-the-workshop)
 
 ## Install
 
-Open a terminal in the project where you want to use the skills. **To choose your editor instead of defaulting to Codex, start here:**
+Run this in your project's terminal with **Node.js 22.20 or later**.
+
+```sh
+npx contextkiln
+```
+
+1. **Choose the work.** Enter `bug-repro` for one skill or `debug` for the whole kit.
+2. **Choose your tools.** Type `?` for the full list or `/gemini` to search. Enter one or more IDs, such as `gemini-cli,github-copilot,windsurf`.
+3. **Review the files.** Press Enter for **Project**, check the paths, then type `install`. Press Enter at confirmation to cancel.
+
+Start a new session in your coding agent. For a search box with stale results, paste this into **chat**.
+
+> Use bug-repro. Search for tea and press Reset before the results arrive. Compare with a normal search. Show the shortest failing sequence without editing files.
+
+Expect a short replay and a comparison with a working search. If the agent can't run the app, ask which checks remain unverified. [Run the example yourself](#try-the-debug-kit).
+
+## Chat commands
+
+Use the **skill ID** in chat. A kit such as `debug` installs three skills. It has no `/debug` command of its own. Choose one of the following routes for your tool.
+
+| Where you work | What to type after installation |
+| --- | --- |
+| [Claude Code](https://code.claude.com/docs/en/skills) with individual files | `/bug-repro Compare Reset with a normal search.` |
+| [Claude Code plugin](https://github.com/soumyachk101/contextkiln/blob/main/docs/plugins.md#claude-code) | `/contextkiln:bug-repro Compare Reset with a normal search.` |
+| [Codex CLI or IDE extension](https://learn.chatgpt.com/docs/build-skills) | Type `/skills` to browse or mention `$bug-repro` followed by your task. |
+| [GitHub Copilot in VS Code](https://code.visualstudio.com/docs/agent-customization/agent-skills) or [Cline](https://docs.cline.bot/customization/skills) | Type `/` and choose `bug-repro` if the skill appears in the menu. |
+| [Gemini CLI](https://geminicli.com/docs/cli/skills/) | Run `/skills reload`, check `/skills list`, then ask to use `bug-repro`. |
+| Cursor, [OpenCode](https://opencode.ai/docs/skills/) or another skill-aware agent | Select the installed skill in the tool's picker or write `Use bug-repro. Investigate the stale results.` |
+
+**Skill missing?** Open the project where you installed it, check the printed folder and start a new session. In Gemini CLI, run `gemini skills list --all` from the project terminal. If Gemini reports an untrusted folder, review the project before deciding whether to trust it.
+
+[All 33 slash commands](#skill-index) · [Copy a prompt for any skill](https://github.com/soumyachk101/contextkiln/blob/main/docs/commands.md) · [Native plugins](#native-plugins)
+
+## Supported tools
+
+The pinned Skills registry includes **53 tool-specific targets** and **26 shared-directory targets**, including `universal`. Some tools share a folder. The installer copies each skill once per destination.
+
+```sh
+npx contextkiln agents
+```
+
+<details>
+<summary><strong>Find your tool and its exact install ID</strong></summary>
+
+Use the ID with `--agent` or enter it in the picker. Eve and PromptScript support project installs only.
+
+<!-- targets:start -->
+
+**53 targets using tool-specific project paths**
+
+| Tool | `--agent` ID |
+| --- | --- |
+| AdaL | `adal` |
+| AiderDesk | `aider-desk` |
+| AstrBot | `astrbot` |
+| Augment | `augment` |
+| Autohand Code CLI | `autohand-code` |
+| Claude Code | `claude-code` |
+| Code Studio | `codestudio` |
+| CodeArts Agent | `codearts-agent` |
+| CodeBuddy | `codebuddy` |
+| Codemaker | `codemaker` |
+| Command Code | `command-code` |
+| Continue | `continue` |
+| Cortex Code | `cortex` |
+| Crush | `crush` |
+| Devin for Terminal | `devin` |
+| Eve (project only) | `eve` |
+| ForgeCode | `forgecode` |
+| Grok Build | `grok` |
+| Hermes Agent | `hermes-agent` |
+| IBM Bob | `bob` |
+| iFlow CLI | `iflow-cli` |
+| inference.sh | `inference-sh` |
+| Jazz | `jazz` |
+| Junie | `junie` |
+| Kimchi | `kimchi` |
+| Kiro CLI | `kiro-cli` |
+| Kode | `kode` |
+| Lingma | `lingma` |
+| MCPJam | `mcpjam` |
+| MiniMax Code | `minimax-code` |
+| Mistral Vibe | `mistral-vibe` |
+| Moxby | `moxby` |
+| Mux | `mux` |
+| Neovate | `neovate` |
+| Ona | `ona` |
+| OpenClaw | `openclaw` |
+| OpenHands | `openhands` |
+| Pochi | `pochi` |
+| Posit Assistant | `posit-assistant` |
+| Qoder | `qoder` |
+| Qoder CN | `qoder-cn` |
+| Qwen Code | `qwen-code` |
+| Reasonix | `reasonix` |
+| Roo Code | `roo` |
+| Rovo Dev | `rovodev` |
+| Tabnine CLI | `tabnine-cli` |
+| Terramind | `terramind` |
+| Tinycloud | `tinycloud` |
+| Trae | `trae` |
+| Trae CN | `trae-cn` |
+| Windsurf | `windsurf` |
+| ZCode | `zcode` |
+| Zenflow | `zenflow` |
+
+**26 targets using `.agents/skills`**
+
+| Tool | `--agent` ID |
+| --- | --- |
+| Amp | `amp` |
+| Antigravity | `antigravity` |
+| Antigravity CLI | `antigravity-cli` |
+| Cline | `cline` |
+| Codex | `codex` |
+| Cursor | `cursor` |
+| Deep Agents | `deepagents` |
+| Dexto | `dexto` |
+| Droid | `droid` |
+| Firebender | `firebender` |
+| fx | `fx` |
+| Gemini CLI | `gemini-cli` |
+| GitHub Copilot | `github-copilot` |
+| Goose | `goose` |
+| Kilo Code | `kilo` |
+| Kimi Code CLI | `kimi-code-cli` |
+| Loaf | `loaf` |
+| OpenCode | `opencode` |
+| Pi | `pi` |
+| PromptScript (project only) | `promptscript` |
+| Replit | `replit` |
+| Sarvam Code | `sarvam-code` |
+| Universal | `universal` |
+| Warp | `warp` |
+| Zed | `zed` |
+| Zencoder | `zencoder` |
+
+<!-- targets:end -->
+
+</details>
+
+**Your tool isn't listed?** If it reads `.agents/skills/<name>/SKILL.md`, use the shared project directory.
+
+```sh
+npx contextkiln add bug-repro --agent universal
+```
+
+**No skill loader or terminal?** Open a skill in the [offline Workshop](#open-the-workshop) with **Read skill**.
+
+- **Chat** — Choose **Copy instructions**, paste the text and add your task.
+- **IDE or text editor** — Choose **Download .md**. Attach the file to your agent, import it as a prompt or follow it as a checklist. For example, attach `bug-repro.md` and ask “Use the attached steps to investigate why Reset brings back stale results.”
+
+You can also copy the [Markdown instructions](https://github.com/soumyachk101/contextkiln/blob/main/skills/bug-repro/SKILL.md) from the first heading. These options require no plugin. Your host controls file access and which commands the agent can run.
+
+<details>
+<summary><strong>Terminal commands, direct installs and global scope</strong></summary>
+
+| Task | Terminal command |
+| --- | --- |
+| List skills and kits | `npx contextkiln list` |
+| Find a skill by topic | `npx contextkiln find checkpoint` |
+| List target IDs | `npx contextkiln agents` |
+| Check your CLI version | `npx contextkiln --version` |
+
+Install a kit for Gemini CLI and review the paths before confirming.
+
+```sh
+npx contextkiln add debug --agent gemini-cli
+```
+
+Or install a single skill for Windsurf.
+
+```sh
+npx contextkiln add backfill-replay --agent windsurf
+```
+
+- **Global skills** — Type `global` at the picker's scope prompt, then `install global` to confirm.
+- **Global CLI** — `npm install -g contextkiln` puts the command on your PATH. Install skills separately.
+- **Pinned release** — `npx contextkiln@1.5.1` selects the [1.5.1 catalog](https://www.npmjs.com/package/contextkiln/v/1.5.1).
+
+**From version 1.6.0** you can search tools, preview several destinations and print prompts from the terminal. To try these from a checkout, run `npm ci --ignore-scripts` once and replace `npx contextkiln` with `node bin/contextkiln.mjs`.
+
+```sh
+npx contextkiln agents copilot
+npx contextkiln show debug
+npx contextkiln prompt bug-repro
+npx contextkiln add debug -a zed,windsurf --dry-run
+```
+
+[CLI reference and file safeguards](https://github.com/soumyachk101/contextkiln/blob/main/docs/npm-cli.md)
+
+</details>
+
+<details>
+<summary><strong>Install from GitHub with the Skills CLI</strong></summary>
+
+The [Skills CLI](https://github.com/vercel-labs/skills) fetches the default branch. Choose skills and editors in its prompts. Append `--global` for a user-wide install.
 
 ```sh
 npx skills add soumyachk101/contextkiln
 ```
 
-This uses the separate [Skills CLI](https://github.com/vercel-labs/skills) to fetch ContextKiln from GitHub. Choose the skills and supported editors in its prompts. No manual clone or ContextKiln npm install is needed.
+[Pin a reviewed commit or try a local checkout](https://github.com/soumyachk101/contextkiln/blob/main/docs/plugins.md#pin-a-revision). Choose one installation route per editor to avoid duplicates.
 
-| If you want to… | Use this |
-| --- | --- |
-| Choose editors for one project | `npx skills add soumyachk101/contextkiln` |
-| Choose editors for your user account, across projects | `npx skills add soumyachk101/contextkiln --global` |
-| Browse or install from the released ContextKiln package | `npx contextkiln@1.5.1` |
-| List all supported ContextKiln install targets | `npx contextkiln@1.5.1 agents` |
-| Install a native plugin instead of individual skill files | [Follow your editor’s setup](#native-plugins) |
-
-Choose one route per editor to avoid duplicate skills. The GitHub commands above follow the default branch; [pin a reviewed revision](docs/plugins.md#pin-a-revision) for reproducible installs.
-
-### Published ContextKiln CLI
-
-[Version 1.5.1](https://www.npmjs.com/package/contextkiln/v/1.5.1) requires Node.js 22.20+. It bundles **33 skills and 11 field kits**, including Web Proof. The interactive picker offers **79 install targets** from the pinned Skills registry, with search, multi-select, and a separate Global option.
-
-```sh
-npx contextkiln@1.5.1
-```
-
-Opening the picker does not install anything. Use these commands when you know what you’re looking for:
-
-```sh
-npx contextkiln@1.5.1 list
-npx contextkiln@1.5.1 agents
-npx contextkiln@1.5.1 find checkpoint
-npx contextkiln@1.5.1 add backfill-replay --agent cursor
-npx contextkiln@1.5.1 add data --agent claude-code
-```
-
-`list` and `find` are read-only. `add` accepts a skill or a field-kit ID and previews the project install before asking for confirmation. For scripted project installs, use `--yes` only after reviewing the intended files.
-
-If you want the **command** on your PATH without running `npx` every time:
-
-```sh
-npm install -g contextkiln@1.5.1
-contextkiln list
-```
-
-That installs the CLI, **not global skills**. To install skills across projects, run the picker and select Global for a supported target, or use the separate Skills CLI’s `--global` route above. After installing skills, start a new session in your editor and ask for one by name:
-
-> Use backfill-replay. Show me which rows this job can skip if it stops after a write but before saving its checkpoint. Don't change the database.
-
-### Choose targets and install scope
-
-1. Choose a skill or kit. At the target prompt, type `?` for the full list, `/gemini` to search, or select several IDs, such as `claude-code,codex,cursor`.
-2. Press Enter for **Project**, or type `global` to install into supported home directories. Some targets are project-only.
-3. Review the file paths. Type `install` for Project or `install global` for Global. Press Enter instead to cancel.
-
-Run `npx contextkiln@1.5.1 agents` to list every target without installing. A catalog entry is not a claim that its native app was tested. [See the standalone CLI reference](docs/npm-cli.md) for scope and file-handling details.
-
-### Native plugins
-
-The portable routes copy selected skills. Native routes load ContextKiln through the tool’s own plugin or catalog system. Pick the one that matches your editor:
-
-| Tool | Setup |
-| --- | --- |
-| Claude Code | [Add the marketplace and install ContextKiln](docs/plugins.md#claude-code) |
-| Codex CLI | [Add the marketplace and install ContextKiln](docs/plugins.md#codex-cli) |
-| Cursor | [Clone into Cursor’s local plugins directory](docs/plugins.md#cursor) |
-| OpenCode | [Configure the skill catalog](docs/plugins.md#opencode) |
-| Kiro | [Import the repository as a Power](docs/plugins.md#kiro) |
-| Google Antigravity | [Install the plugin from GitHub](docs/plugins.md#google-antigravity) |
-
-A plain `git clone https://github.com/soumyachk101/contextkiln.git` downloads the source and [offline Workshop](#open-the-workshop). It does not install skills on its own.
-
-### Try the Web Proof kit
-
-**Web Proof** combines modern browser guidance, fact-checking, and layered storytelling. Install the three skills together from the GitHub catalog and choose your editor in the prompt:
-
-```sh
-npx skills add soumyachk101/contextkiln --skill native-upgrade claim-ledger layered-story
-```
-
-Try this in an existing app: “Use native-upgrade to simplify this overlay without changing keyboard behavior. Use claim-ledger to show which supported browsers still need the fallback.”
-
-[What informed these skills](docs/skill-references.md)
-
-## Open the Workshop
-
-Open [explorer/index.html](explorer/index.html) from a local checkout or extracted download. The Workshop runs in your browser without a server or account. Filter the full catalog, read the exact skill instructions, load a field kit, or build your own and copy its install command.
-
-Try **Resilience** for a feature that has to handle slow requests, offline edits and longer translated labels. Replace one skill with **keyboard-path** to focus on how users recover from an error. Copied commands are project-scoped; the page does not run them.
-
-[Workshop guide](explorer/README.md)
-
-## Field kits
-
-Each kit groups three related skills. Installing three skills doesn't run them or change what the agent can access.
-
-| Kit | When to use it | Skills |
-| --- | --- | --- |
-| **debug** | Reproduce a bug and show what the fix protects. | [bug-repro](skills/bug-repro/SKILL.md) · [test-matrix](skills/test-matrix/SKILL.md) · [release-evidence](skills/release-evidence/SKILL.md) |
-| **refine** | Check one interaction by sight and by keyboard. | [design-audit](skills/design-audit/SKILL.md) · [keyboard-path](skills/keyboard-path/SKILL.md) · [motion-review](skills/motion-review/SKILL.md) |
-| **explore** | Compare design directions in a working preview. | [art-direction](skills/art-direction/SKILL.md) · [prototypes](skills/prototypes/SKILL.md) · [tweak-panel](skills/tweak-panel/SKILL.md) |
-| **feedback** | Turn a recorded review into a brief and a project rule. | [video-notes](skills/video-notes/SKILL.md) · [rewrite](skills/rewrite/SKILL.md) · [lessons](skills/lessons/SKILL.md) |
-| **evolve** | Change an API without losing compatibility or speed. | [api-transition](skills/api-transition/SKILL.md) · [change-slices](skills/change-slices/SKILL.md) · [latency-budget](skills/latency-budget/SKILL.md) |
-| **showcase** | Compare a build with its reference, check the docs and record a demo. | [match-reference](skills/match-reference/SKILL.md) · [quickstart-check](skills/quickstart-check/SKILL.md) · [feature-demo](skills/feature-demo/SKILL.md) |
-| **handoff** | Sort incoming reports, review a diff and pass work to the next maintainer. | [issue-triage](skills/issue-triage/SKILL.md) · [change-review](skills/change-review/SKILL.md) · [review-handoff](skills/review-handoff/SKILL.md) |
-| **resilience** | Check what happens when requests lag, networks drop or text changes. | [async-states](skills/async-states/SKILL.md) · [offline-recovery](skills/offline-recovery/SKILL.md) · [locale-fit](skills/locale-fit/SKILL.md) |
-| **data** | Preview imports, replay an interrupted backfill and account for every record. | [import-preview](skills/import-preview/SKILL.md) · [backfill-replay](skills/backfill-replay/SKILL.md) · [data-reconcile](skills/data-reconcile/SKILL.md) |
-| **pipeline** | Isolate flaky tests, explain build differences and check the package a user receives. | [flaky-test](skills/flaky-test/SKILL.md) · [build-drift](skills/build-drift/SKILL.md) · [package-surface](skills/package-surface/SKILL.md) |
-| **web-proof** | Modernize one browser experience, verify its claims, and make the story readable without motion. | [native-upgrade](skills/native-upgrade/SKILL.md) · [claim-ledger](skills/claim-ledger/SKILL.md) · [layered-story](skills/layered-story/SKILL.md) |
-
-**Find a skill without a network request.** From a checkout, the guide reads the catalog and prints a command for you to review. It never installs anything.
-
-```sh
-node scripts/kiln.mjs
-node scripts/kiln.mjs find disappearing selection
-node scripts/kiln.mjs data codex local
-node scripts/kiln.mjs pipeline cursor local
-node scripts/kiln.mjs refine cursor
-node scripts/kiln.mjs keyboard-path codex
-```
-
-Append `--json` for scripts. [Local and pinned sources →](docs/plugins.md#pin-a-revision)
+</details>
 
 ## Try the debug kit
 
-Run the [search fixture](examples/search-race.mjs) in a checkout. No agent, packages or network required.
+![A magnifying glass over a bug, a test matrix and a verified result](https://raw.githubusercontent.com/soumyachk101/contextkiln/main/assets/debug.webp)
+
+**Why do results come back after Reset?** A late response repopulates the results list after the user clears it. The `debug` kit splits the investigation into three questions.
+
+1. [bug-repro](https://github.com/soumyachk101/contextkiln/blob/main/skills/bug-repro/SKILL.md) — Which order of events makes the bug appear?
+2. [test-matrix](https://github.com/soumyachk101/contextkiln/blob/main/skills/test-matrix/SKILL.md) — What happens if a second search finishes first?
+3. [release-evidence](https://github.com/soumyachk101/contextkiln/blob/main/skills/release-evidence/SKILL.md) — Does the fix still let a normal search finish?
+
+[Download and extract the repository](https://github.com/soumyachk101/contextkiln/archive/refs/heads/main.zip), then run the [search example](https://github.com/soumyachk101/contextkiln/blob/main/examples/search-race.mjs) from its root. The script controls when each response arrives. It runs offline with Node.js alone.
 
 ```sh
 node examples/search-race.mjs
@@ -146,129 +243,170 @@ node examples/search-race.mjs
 
 | Action | Before | After |
 | --- | --- | --- |
-| Reset while tea is loading. Tea arrives late. | tea | **(empty)** |
-| Search tea, then coffee. Coffee arrives first. | tea | **coffee** |
-| Search tea and let it finish. | tea | tea |
+| Reset while tea is loading | tea | **(empty)** |
+| Search for tea, then coffee. Coffee arrives first. | tea | **coffee** |
+| Let tea finish normally | tea | tea |
 
-**Why the last row matters:** a fix that drops every result would pass the Reset check. It would also break ordinary searches.
+The fix ignores responses from older requests. **The last row matters.** Dropping every response would pass the Reset check and break ordinary searches.
 
-The fixture controls response order without sleeps. It runs the same three checks with and without a request counter. Resetting or starting a new search invalidates earlier responses. This is a worked example of the debug kit's method, not a recording of a model run.
+<details>
+<summary><strong>Try the data kit on a backfill that skips rows</strong></summary>
 
-## Try the data kit
-
-A job has five pending IDs. It processes two, removes them from the pending set, then asks for the next page at offset two. Which IDs did it just skip?
+A job processes IDs 1 and 2, removes them from the pending list, then skips the first two entries of the shorter list. Those entries are now 3 and 4.
 
 ```sh
 node examples/backfill.mjs
 ```
 
-| Case | IDs written before | IDs written after |
+| Case | Before | After |
 | --- | --- | --- |
-| Offset over a shrinking list | 1, 2, 5 | **1, 2, 3, 4, 5** |
-| Restart after a write but before its checkpoint | 1, 2, 1, 2, 3, 4, 5 | **1, 2, 3, 4, 5** |
+| Offset over pending rows | 1, 2, 5 | 1, 2, 3, 4, 5 |
+| Restart before saving the checkpoint | 1, 2, 1, 2, 3, 4, 5 | 1, 2, 3, 4, 5 |
 | Uninterrupted copy | 1, 2, 3, 4, 5 | 1, 2, 3, 4, 5 |
 
-The first case switches to a stable ID cursor. The second makes repeated writes harmless by recording each ID once. The [fixture](examples/backfill.mjs) simulates both failures in memory with fixed inputs. It doesn't exercise a real database or promise crash safety.
+The [in-memory example](https://github.com/soumyachk101/contextkiln/blob/main/examples/backfill.mjs) demonstrates two fixes. A stable ID cursor prevents skipped rows. On restart, the job replays the last page and ignores IDs it already wrote.
 
-## Start with the problem
-
-| If you’re stuck here | Use | What you can hand to someone |
-| --- | --- | --- |
-| **The feedback is vague.** | [rewrite](skills/rewrite/SKILL.md) | A brief that preserves the ask, the constraints, and the finish line. |
-| **The interface feels off.** | [design-audit](skills/design-audit/SKILL.md) | A ranked critique tied to what the user needs to do. |
-| **The diff looks right but needs proof.** | [release-evidence](skills/release-evidence/SKILL.md) | A repeatable before/after check, with the gaps called out. |
-
-<p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/workflow.svg#still" />
-    <img src="assets/workflow.svg" width="880" alt="ContextKiln workflow: start with intent, make an artifact, then check it against evidence" />
-  </picture>
-</p>
-
-## Before and after
-
-<img src="assets/before-after.svg" width="880" alt="Before: search resets and caching might be the cause. After: enter tea, open a result, press Back, expect tea to remain, investigate without editing." />
-
-**Same bug report, more useful instructions.** The rewritten task defines the exact repro and protects the no-edit boundary. It does not promote a guess about caching into a diagnosis.
-
-[Read both examples in text: prompt rewrite and visual reference check →](examples/before-after.md)
-
-## Skill index
-
-**Claude Code:** After [installing the ContextKiln plugin](docs/plugins.md#claude-code), run a command below in chat and add the task after it. Example:
-
-```text
-/contextkiln:bug-repro Reset the search before the results return. Find the shortest failing sequence without editing files.
-```
-
-**Codex, Cursor, OpenCode, and other tools:** Install the skill first, then choose it in your tool's skill picker or ask for it by name, such as `Use bug-repro to investigate this reset.` The slash commands below are for the **Claude Code plugin**, not shell commands or a universal editor syntax. Field kits install groups of skills; invoke the individual skills rather than a kit name.
-
-| Skill | Claude Code command | When to use it | What it produces |
-| --- | --- | --- | --- |
-| [api-transition](skills/api-transition/SKILL.md) | `/contextkiln:api-transition` | Old and new clients will coexist. | A compatibility grid, rollout order and rollback check. |
-| [art-direction](skills/art-direction/SKILL.md) | `/contextkiln:art-direction` | A new feature needs a visual direction of its own. | A direction grounded in the audience, content, and constraints. |
-| [async-states](skills/async-states/SKILL.md) | `/contextkiln:async-states` | A UI changes while work is pending. | A state map and checks for two transitions that could break. |
-| [backfill-replay](skills/backfill-replay/SKILL.md) | `/contextkiln:backfill-replay` | A batch job has to resume after interruption. | A replay showing which writes survive and which might run twice. |
-| [bug-repro](skills/bug-repro/SKILL.md) | `/contextkiln:bug-repro` | A functional bug is hard to repeat. | A failing sequence and the nearest working case. |
-| [build-drift](skills/build-drift/SKILL.md) | `/contextkiln:build-drift` | Two builds of one revision have different checksums. | The first differing layer, from file contents to archive metadata. |
-| [change-review](skills/change-review/SKILL.md) | `/contextkiln:change-review` | A diff needs a correctness review, not more polish. | Reachable failures with concrete triggers and impact. |
-| [change-slices](skills/change-slices/SKILL.md) | `/contextkiln:change-slices` | A scoped feature needs a small first step. | Independently checkable slices with behavior-first test cases. |
-| [claim-ledger](skills/claim-ledger/SKILL.md) | `/contextkiln:claim-ledger` | A technical recommendation depends on conflicting sources or an old benchmark. | A claim-by-claim evidence table with scope and unresolved questions. |
-| [data-reconcile](skills/data-reconcile/SKILL.md) | `/contextkiln:data-reconcile` | Row counts match but records look wrong. | A key-level breakdown of missing, extra, repeated and changed rows. |
-| [design-audit](skills/design-audit/SKILL.md) | `/contextkiln:design-audit` | A screen feels generic or hard to scan. | A ranked critique tied to one task, with concrete fixes. |
-| [feature-demo](skills/feature-demo/SKILL.md) | `/contextkiln:feature-demo` | A release needs one clear visual demonstration. | A labeled still or walkthrough, with a reduced-motion version. |
-| [flaky-test](skills/flaky-test/SKILL.md) | `/contextkiln:flaky-test` | A failed test passes on retry. | A controlled comparison with actual failure counts and a stop rule. |
-| [import-preview](skills/import-preview/SKILL.md) | `/contextkiln:import-preview` | Two distinct IDs might turn into the same number. | A field-by-field comparison of source tokens and import decisions. |
-| [issue-triage](skills/issue-triage/SKILL.md) | `/contextkiln:issue-triage` | Separate reports may describe the same failure. | Evidence-backed groups and the next useful check. |
-| [keyboard-path](skills/keyboard-path/SKILL.md) | `/contextkiln:keyboard-path` | A dialog or error leaves the keyboard user stranded. | A key sequence and the expected and observed focus destinations. |
-| [latency-budget](skills/latency-budget/SKILL.md) | `/contextkiln:latency-budget` | A faster response still feels slow. | A measured interval from action to usable result, with limits. |
-| [layered-story](skills/layered-story/SKILL.md) | `/contextkiln:layered-story` | Scrolling should show how parts of a scene relate. | A scene sheet, static fallback, and checks at the busiest frames. |
-| [lessons](skills/lessons/SKILL.md) | `/contextkiln:lessons` | The same correction keeps coming up. | A proposed project rule with a check and an exception. |
-| [locale-fit](skills/locale-fit/SKILL.md) | `/contextkiln:locale-fit` | Translated labels or formatted values may break a task. | Layout and meaning checks across specific locales. |
-| [match-reference](skills/match-reference/SKILL.md) | `/contextkiln:match-reference` | A screenshot explains the goal better than words. | A side-by-side check without copying the other product’s identity. |
-| [motion-review](skills/motion-review/SKILL.md) | `/contextkiln:motion-review` | An interaction feels slow, jumpy, or hard to interrupt. | Reproducible motion findings, including keyboard and reduced-motion checks. |
-| [native-upgrade](skills/native-upgrade/SKILL.md) | `/contextkiln:native-upgrade` | A custom interaction might be simpler with a native browser feature. | A supported-runtime decision and the same checks for the native and fallback paths. |
-| [offline-recovery](skills/offline-recovery/SKILL.md) | `/contextkiln:offline-recovery` | Local changes must survive reconnect and restart. | Replay evidence for durability, retries and duplicates. |
-| [package-surface](skills/package-surface/SKILL.md) | `/contextkiln:package-surface` | A CLI works in the repository but fails for a user. | An archive inventory and a consumer check that exercises real packaged data. |
-| [prototypes](skills/prototypes/SKILL.md) | `/contextkiln:prototypes` | You need to try competing directions. | Runnable alternatives, the same test for each, and a tradeoff. |
-| [quickstart-check](skills/quickstart-check/SKILL.md) | `/contextkiln:quickstart-check` | Setup works only on the author's machine. | A clean-project replay and the first missing step. |
-| [release-evidence](skills/release-evidence/SKILL.md) | `/contextkiln:release-evidence` | A PR is ready for a reviewer to check the claim. | Pinned before/after observations, a control case, and explicit gaps. |
-| [review-handoff](skills/review-handoff/SKILL.md) | `/contextkiln:review-handoff` | Someone else needs to resume unfinished work. | Exact state, verified checks and a next step with a stop rule. |
-| [rewrite](skills/rewrite/SKILL.md) | `/contextkiln:rewrite` | You know what went wrong but the request is messy. | One paste-ready task with an explicit finish line. |
-| [test-matrix](skills/test-matrix/SKILL.md) | `/contextkiln:test-matrix` | The list of possible cases is too long. | A focused set of checks, each tied to a distinct risk. |
-| [tweak-panel](skills/tweak-panel/SKILL.md) | `/contextkiln:tweak-panel` | A change is easier to feel than to describe. | Reversible live controls in a development preview. |
-| [video-notes](skills/video-notes/SKILL.md) | `/contextkiln:video-notes` | A screen recording contains the real feedback. | Timestamped observations and actionable follow-ups. |
-
-## Installer benchmark
-
-<p align="center"><img src="benchmarks/results.svg" width="880" alt="Median CLI time: discovery 0.545 seconds, single-skill install 0.607 seconds, full pack install 0.673 seconds" /></p>
-
-**30-skill snapshot: 27/27 local runs passed.** Nine measured runs per task after warm-up, using Skills CLI 1.11.0, a warm npm cache, and a fresh temporary project for each run. The timings include CLI startup and exclude downloads. This measures installer overhead, not model quality or agent execution speed.
-
-<details>
-<summary><strong>Payload size and how to reproduce</strong></summary>
-
-<img src="benchmarks/footprint.svg" width="880" alt="Instruction file sizes for the 30-skill benchmark snapshot; 68,769 bytes total" />
-
-```sh
-npx --yes skills@1.11.0 --version
-node benchmarks/run.mjs
-```
-
-[Raw timings and environment](benchmarks/results.json) · [Benchmark script](benchmarks/run.mjs)
+> Use backfill-replay on the local fixture. Stop after a write but before the checkpoint. Show which IDs are missing or repeated after restart. Leave the database untouched.
 
 </details>
 
+## Field kits
+
+Each kit installs three skills together. Choose the kit ID in the picker or follow a skill link to read its instructions.
+
+| Kit | Task and skills |
+| --- | --- |
+| **debug** | Reproduce a bug and show what the fix protects.<br>[bug-repro](https://github.com/soumyachk101/contextkiln/blob/main/skills/bug-repro/SKILL.md) · [test-matrix](https://github.com/soumyachk101/contextkiln/blob/main/skills/test-matrix/SKILL.md) · [release-evidence](https://github.com/soumyachk101/contextkiln/blob/main/skills/release-evidence/SKILL.md) |
+| **refine** | Check one interaction by sight and by keyboard.<br>[design-audit](https://github.com/soumyachk101/contextkiln/blob/main/skills/design-audit/SKILL.md) · [keyboard-path](https://github.com/soumyachk101/contextkiln/blob/main/skills/keyboard-path/SKILL.md) · [motion-review](https://github.com/soumyachk101/contextkiln/blob/main/skills/motion-review/SKILL.md) |
+| **explore** | Compare design directions in a working preview.<br>[art-direction](https://github.com/soumyachk101/contextkiln/blob/main/skills/art-direction/SKILL.md) · [prototypes](https://github.com/soumyachk101/contextkiln/blob/main/skills/prototypes/SKILL.md) · [tweak-panel](https://github.com/soumyachk101/contextkiln/blob/main/skills/tweak-panel/SKILL.md) |
+| **feedback** | Turn a recorded review into a brief and a project rule.<br>[video-notes](https://github.com/soumyachk101/contextkiln/blob/main/skills/video-notes/SKILL.md) · [rewrite](https://github.com/soumyachk101/contextkiln/blob/main/skills/rewrite/SKILL.md) · [lessons](https://github.com/soumyachk101/contextkiln/blob/main/skills/lessons/SKILL.md) |
+| **evolve** | Change an API without losing compatibility or speed.<br>[api-transition](https://github.com/soumyachk101/contextkiln/blob/main/skills/api-transition/SKILL.md) · [change-slices](https://github.com/soumyachk101/contextkiln/blob/main/skills/change-slices/SKILL.md) · [latency-budget](https://github.com/soumyachk101/contextkiln/blob/main/skills/latency-budget/SKILL.md) |
+| **showcase** | Compare a build with its reference, check the docs and record a demo.<br>[match-reference](https://github.com/soumyachk101/contextkiln/blob/main/skills/match-reference/SKILL.md) · [quickstart-check](https://github.com/soumyachk101/contextkiln/blob/main/skills/quickstart-check/SKILL.md) · [feature-demo](https://github.com/soumyachk101/contextkiln/blob/main/skills/feature-demo/SKILL.md) |
+| **handoff** | Sort incoming reports, review a diff and pass work to the next maintainer.<br>[issue-triage](https://github.com/soumyachk101/contextkiln/blob/main/skills/issue-triage/SKILL.md) · [change-review](https://github.com/soumyachk101/contextkiln/blob/main/skills/change-review/SKILL.md) · [review-handoff](https://github.com/soumyachk101/contextkiln/blob/main/skills/review-handoff/SKILL.md) |
+| **resilience** | Check what happens when requests lag, networks drop or text changes.<br>[async-states](https://github.com/soumyachk101/contextkiln/blob/main/skills/async-states/SKILL.md) · [offline-recovery](https://github.com/soumyachk101/contextkiln/blob/main/skills/offline-recovery/SKILL.md) · [locale-fit](https://github.com/soumyachk101/contextkiln/blob/main/skills/locale-fit/SKILL.md) |
+| **data** | Preview imports, replay an interrupted backfill and account for every record.<br>[import-preview](https://github.com/soumyachk101/contextkiln/blob/main/skills/import-preview/SKILL.md) · [backfill-replay](https://github.com/soumyachk101/contextkiln/blob/main/skills/backfill-replay/SKILL.md) · [data-reconcile](https://github.com/soumyachk101/contextkiln/blob/main/skills/data-reconcile/SKILL.md) |
+| **pipeline** | Isolate flaky tests, explain build differences and check the package a user receives.<br>[flaky-test](https://github.com/soumyachk101/contextkiln/blob/main/skills/flaky-test/SKILL.md) · [build-drift](https://github.com/soumyachk101/contextkiln/blob/main/skills/build-drift/SKILL.md) · [package-surface](https://github.com/soumyachk101/contextkiln/blob/main/skills/package-surface/SKILL.md) |
+| **web-proof** | Modernize one browser experience, verify its claims, and make the story readable without motion.<br>[native-upgrade](https://github.com/soumyachk101/contextkiln/blob/main/skills/native-upgrade/SKILL.md) · [claim-ledger](https://github.com/soumyachk101/contextkiln/blob/main/skills/claim-ledger/SKILL.md) · [layered-story](https://github.com/soumyachk101/contextkiln/blob/main/skills/layered-story/SKILL.md) |
+
+[See how a rough bug report becomes a reproducible task](https://github.com/soumyachk101/contextkiln/blob/main/examples/before-after.md) · [Sources for Web Proof](https://github.com/soumyachk101/contextkiln/blob/main/docs/skill-references.md)
+
+## Skill index
+
+In tools that offer skills as slash commands, type the short command and add your task. The second command in each row is for the **Claude Code plugin**. [See other chat formats](#chat-commands) or [browse the prompts by kit](https://github.com/soumyachk101/contextkiln/blob/main/docs/commands.md).
+
+<details>
+<summary><strong>All 33 slash commands and when to use them</strong></summary>
+
+| Skills and chat commands |
+| --- |
+| [api-transition](https://github.com/soumyachk101/contextkiln/blob/main/skills/api-transition/SKILL.md) — Map which client versions work through a rollout and rollback.<br>`/api-transition` · `/contextkiln:api-transition` |
+| [art-direction](https://github.com/soumyachk101/contextkiln/blob/main/skills/art-direction/SKILL.md) — Choose a visual direction that fits the audience and the task.<br>`/art-direction` · `/contextkiln:art-direction` |
+| [async-states](https://github.com/soumyachk101/contextkiln/blob/main/skills/async-states/SKILL.md) — Trace what changes while a request is pending, cancelled or retried.<br>`/async-states` · `/contextkiln:async-states` |
+| [backfill-replay](https://github.com/soumyachk101/contextkiln/blob/main/skills/backfill-replay/SKILL.md) — Replay an interrupted batch to expose skipped or repeated writes.<br>`/backfill-replay` · `/contextkiln:backfill-replay` |
+| [bug-repro](https://github.com/soumyachk101/contextkiln/blob/main/skills/bug-repro/SKILL.md) — Find the shortest failing sequence and a nearby case that passes.<br>`/bug-repro` · `/contextkiln:bug-repro` |
+| [build-drift](https://github.com/soumyachk101/contextkiln/blob/main/skills/build-drift/SKILL.md) — Locate the first difference between two builds of the same revision.<br>`/build-drift` · `/contextkiln:build-drift` |
+| [change-review](https://github.com/soumyachk101/contextkiln/blob/main/skills/change-review/SKILL.md) — Show which inputs can trigger a regression in a diff.<br>`/change-review` · `/contextkiln:change-review` |
+| [change-slices](https://github.com/soumyachk101/contextkiln/blob/main/skills/change-slices/SKILL.md) — Split a change into small steps, each with a test.<br>`/change-slices` · `/contextkiln:change-slices` |
+| [claim-ledger](https://github.com/soumyachk101/contextkiln/blob/main/skills/claim-ledger/SKILL.md) — Match each technical claim to its sources and flag gaps.<br>`/claim-ledger` · `/contextkiln:claim-ledger` |
+| [data-reconcile](https://github.com/soumyachk101/contextkiln/blob/main/skills/data-reconcile/SKILL.md) — Compare records by key when row counts look right.<br>`/data-reconcile` · `/contextkiln:data-reconcile` |
+| [design-audit](https://github.com/soumyachk101/contextkiln/blob/main/skills/design-audit/SKILL.md) — Rank usability problems by their impact on one task.<br>`/design-audit` · `/contextkiln:design-audit` |
+| [feature-demo](https://github.com/soumyachk101/contextkiln/blob/main/skills/feature-demo/SKILL.md) — Show one feature in a still or a short walkthrough.<br>`/feature-demo` · `/contextkiln:feature-demo` |
+| [flaky-test](https://github.com/soumyachk101/contextkiln/blob/main/skills/flaky-test/SKILL.md) — Compare repeat runs with one variable changed at a time.<br>`/flaky-test` · `/contextkiln:flaky-test` |
+| [import-preview](https://github.com/soumyachk101/contextkiln/blob/main/skills/import-preview/SKILL.md) — Check how the importer treats leading zeros, duplicate IDs and empty values.<br>`/import-preview` · `/contextkiln:import-preview` |
+| [issue-triage](https://github.com/soumyachk101/contextkiln/blob/main/skills/issue-triage/SKILL.md) — Group reports that describe the same failure and choose the next check.<br>`/issue-triage` · `/contextkiln:issue-triage` |
+| [keyboard-path](https://github.com/soumyachk101/contextkiln/blob/main/skills/keyboard-path/SKILL.md) — Trace focus through a task, including its error path.<br>`/keyboard-path` · `/contextkiln:keyboard-path` |
+| [latency-budget](https://github.com/soumyachk101/contextkiln/blob/main/skills/latency-budget/SKILL.md) — Measure time from the user’s action to a usable result.<br>`/latency-budget` · `/contextkiln:latency-budget` |
+| [layered-story](https://github.com/soumyachk101/contextkiln/blob/main/skills/layered-story/SKILL.md) — Plan a scrolling scene that also reads well without motion.<br>`/layered-story` · `/contextkiln:layered-story` |
+| [lessons](https://github.com/soumyachk101/contextkiln/blob/main/skills/lessons/SKILL.md) — Turn a repeated correction into a project rule with a check.<br>`/lessons` · `/contextkiln:lessons` |
+| [locale-fit](https://github.com/soumyachk101/contextkiln/blob/main/skills/locale-fit/SKILL.md) — Check long labels, dates and numbers across locales.<br>`/locale-fit` · `/contextkiln:locale-fit` |
+| [match-reference](https://github.com/soumyachk101/contextkiln/blob/main/skills/match-reference/SKILL.md) — Turn a screenshot into visual checks that fit your product.<br>`/match-reference` · `/contextkiln:match-reference` |
+| [motion-review](https://github.com/soumyachk101/contextkiln/blob/main/skills/motion-review/SKILL.md) — Find jumps, delays and interactions that are hard to interrupt.<br>`/motion-review` · `/contextkiln:motion-review` |
+| [native-upgrade](https://github.com/soumyachk101/contextkiln/blob/main/skills/native-upgrade/SKILL.md) — Compare a browser feature with the current implementation and fallback.<br>`/native-upgrade` · `/contextkiln:native-upgrade` |
+| [offline-recovery](https://github.com/soumyachk101/contextkiln/blob/main/skills/offline-recovery/SKILL.md) — Replay edits across disconnect, reconnect and restart.<br>`/offline-recovery` · `/contextkiln:offline-recovery` |
+| [package-surface](https://github.com/soumyachk101/contextkiln/blob/main/skills/package-surface/SKILL.md) — Inspect the archive and test it from a clean consumer project.<br>`/package-surface` · `/contextkiln:package-surface` |
+| [prototypes](https://github.com/soumyachk101/contextkiln/blob/main/skills/prototypes/SKILL.md) — Build alternatives and compare them on the same task.<br>`/prototypes` · `/contextkiln:prototypes` |
+| [quickstart-check](https://github.com/soumyachk101/contextkiln/blob/main/skills/quickstart-check/SKILL.md) — Replay setup in a clean project and find the first missing step.<br>`/quickstart-check` · `/contextkiln:quickstart-check` |
+| [release-evidence](https://github.com/soumyachk101/contextkiln/blob/main/skills/release-evidence/SKILL.md) — Give reviewers a repeatable before-and-after check and its limits.<br>`/release-evidence` · `/contextkiln:release-evidence` |
+| [review-handoff](https://github.com/soumyachk101/contextkiln/blob/main/skills/review-handoff/SKILL.md) — Record what changed, what passed and where to resume.<br>`/review-handoff` · `/contextkiln:review-handoff` |
+| [rewrite](https://github.com/soumyachk101/contextkiln/blob/main/skills/rewrite/SKILL.md) — Turn a rough request into a task with a clear finish line.<br>`/rewrite` · `/contextkiln:rewrite` |
+| [test-matrix](https://github.com/soumyachk101/contextkiln/blob/main/skills/test-matrix/SKILL.md) — Choose a small set of cases that each cover a different risk.<br>`/test-matrix` · `/contextkiln:test-matrix` |
+| [tweak-panel](https://github.com/soumyachk101/contextkiln/blob/main/skills/tweak-panel/SKILL.md) — Try reversible adjustments in a development preview.<br>`/tweak-panel` · `/contextkiln:tweak-panel` |
+| [video-notes](https://github.com/soumyachk101/contextkiln/blob/main/skills/video-notes/SKILL.md) — Turn a recording into timestamped observations and next steps.<br>`/video-notes` · `/contextkiln:video-notes` |
+
+</details>
+
+## Open the Workshop
+
+[Download the repository](https://github.com/soumyachk101/contextkiln/archive/refs/heads/main.zip), extract it, then open `explorer/index.html` in a browser. The Workshop lets you read skills offline, combine them across kits and copy an install command. It never runs the command.
+
+Try loading `resilience` and swapping `locale-fit` for `keyboard-path` to check how a keyboard user recovers from a failed offline save.
+
+For **This local checkout**, name the extracted folder `contextkiln` and put it next to your project. Run the copied command from your project. Choose **GitHub default branch** to skip the local folder setup.
+
+<details>
+<summary><strong>Browse from a terminal instead</strong></summary>
+
+From the repository root, the offline guide can search the catalog and print an install command for review.
+
+```sh
+node scripts/kiln.mjs find disappearing selection
+node scripts/kiln.mjs data codex local
+```
+
+Use `--json` for scripts. The guide never installs skills.
+
+</details>
+
+[Workshop guide](https://github.com/soumyachk101/contextkiln/blob/main/explorer/README.md) · [Project brief template](https://github.com/soumyachk101/contextkiln/blob/main/examples/project-brief.md)
+
+## Native plugins
+
+Use your editor’s own installation route if you want the full catalog. Choose one route per editor.
+
+[Claude Code](https://github.com/soumyachk101/contextkiln/blob/main/docs/plugins.md#claude-code) · [Codex CLI](https://github.com/soumyachk101/contextkiln/blob/main/docs/plugins.md#codex-cli) · [Cursor](https://github.com/soumyachk101/contextkiln/blob/main/docs/plugins.md#cursor) · [OpenCode](https://github.com/soumyachk101/contextkiln/blob/main/docs/plugins.md#opencode) · [Kiro](https://github.com/soumyachk101/contextkiln/blob/main/docs/plugins.md#kiro) · [Google Antigravity](https://github.com/soumyachk101/contextkiln/blob/main/docs/plugins.md#google-antigravity)
+
+For example, in a [Claude Code 2.1.275+ session](https://code.claude.com/docs/en/plugins/install), install the full plugin with one command.
+
+```text
+/plugin install contextkiln --marketplace soumyachk101/contextkiln
+```
+
 ## Compatibility
 
-The same [Agent Skills](https://agentskills.io/specification) files power the portable install and native packages. The [portable checks](scripts/check-installs.mjs) verify installed files, not editor behavior. Codex CLI 0.172.0-alpha.2 installed the local 1.4.0 plugin in an isolated home. All 30 skill files in that snapshot matched the source. Claude Code was tested on an earlier pack. Cursor, Kiro and Antigravity have native package configurations; OpenCode has a skill catalog. These checks did not run a model or exercise an editor UI.
+The CLI reads the `skills@1.11.0` registry. The [installation checks](https://github.com/soumyachk101/contextkiln/blob/main/scripts/check-installs.mjs) run every kit through both installers in temporary projects. They check file paths and instructions. A successful copy does not verify a native editor session. Your agent needs access to the relevant tools to inspect screenshots, video or live previews.
 
-Video, screenshot comparison, and live UI controls need corresponding tool access. Every skill has a fallback. [See installation routes](docs/plugins.md) or use the optional [project brief](examples/project-brief.md) to carry context between sessions.
+<details>
+<summary><strong>Local CLI checks and earlier installer benchmark</strong></summary>
 
-[ContextKiln mark](assets/icon.png) · [Original kiln artwork](assets/kiln.webp)
+### ContextKiln 1.6.0 on macOS
+
+Each check used an isolated home and a local copy of the project. These checks cover installation and discovery. They did not run a model or an IDE chat session.
+
+| CLI | Observed result |
+| --- | --- |
+| Claude Code 2.1.325 | Validated the plugin and reported it enabled. All 33 cached skill files matched the source. |
+| Codex CLI 0.178.0 | Reported the plugin installed and enabled. All 33 cached skill files matched the source. |
+| Gemini CLI 0.57.0 | Listed all 33 skills as enabled in a trusted project. The untrusted project skipped them. |
+| OpenCode 1.18.34 | `opencode debug skill` returned all 33 names, descriptions and instruction bodies. |
+
+### Installer benchmark
+
+The [30-skill snapshot](https://github.com/soumyachk101/contextkiln/blob/main/benchmarks/results.json) recorded nine runs per task after warm-up. All 27 runs passed. Median times include Skills CLI 1.11.0 startup with a warm npm cache and a fresh project. They exclude downloads and agent execution.
+
+| List skills | Install one skill | Install all 30 |
+| --- | --- | --- |
+| 0.545 s | 0.607 s | 0.673 s |
+
+[Timing chart](https://github.com/soumyachk101/contextkiln/blob/main/benchmarks/results.svg) · [File sizes](https://github.com/soumyachk101/contextkiln/blob/main/benchmarks/footprint.svg) · [Run the benchmark on your checkout](https://github.com/soumyachk101/contextkiln/blob/main/benchmarks/run.mjs)
+
+</details>
+
+## Contributing
+
+[Start with the contributor guide](https://github.com/soumyachk101/contextkiln/blob/main/CONTRIBUTING.md) to test an install, improve a skill or report a tool that can't find its files. For a bug report, include the tool ID, CLI version, operating system and the smallest example you can share.
 
 ## License
 
-ContextKiln is available under the [MIT License](LICENSE). Third-party dependencies retain their own licenses.
+[MIT](https://github.com/soumyachk101/contextkiln/blob/main/LICENSE) © [Soumya Chakraborty](https://github.com/soumyachk101). Dependencies retain their own licenses.
 
-<sub>Independent workflows inspired by <a href="https://x.com/0xCodila/status/2132494572479541686">Codila’s illustrated recap</a>. Not an official product of the companies mentioned there.</sub>
+<sub>ContextKiln is an independent project inspired by <a href="https://x.com/0xCodila/status/2132494572479541686">Codila’s illustrated recap</a>.</sub>
