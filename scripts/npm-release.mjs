@@ -1,3 +1,9 @@
+/**
+ * [INPUT]: Reads release metadata, registry results and the npm archive report.
+ * [OUTPUT]: Validates release inputs, allowed package files and archive integrity.
+ * [POS]: The manually dispatched release workflow runs these checks before staging.
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { appendFileSync, copyFileSync, readFileSync } from 'node:fs'
@@ -89,7 +95,7 @@ export function checkPack(report, skills, version) {
   const files = [
     'LICENSE',
     'README.md', 'package.json', 'npm-shrinkwrap.json', 'bin/contextkiln.mjs', 'docs/npm-cli.md',
-    'field-kits.json', 'lib/install-command.js', 'skills/index.json',
+    'field-kits.json', 'lib/catalog.mjs', 'lib/install-command.js', 'skills/index.json',
     ...skills.map(name => 'skills/' + name + '/SKILL.md'),
   ].sort()
   assert.deepEqual(entry.files.map(file => file.path).sort(), files, 'Tarball contains missing or unexpected files.')

@@ -1,6 +1,8 @@
 # Install ContextKiln in your editor
 
-Pick **one route per tool**. The [portable installer](../README.md) lets you select individual skills. The native routes below load all skills from the same [skills directory](../skills/). Installing both can give you duplicate commands.
+Pick **one route per tool**. The [portable installer](../README.md#supported-tools) covers the full registry. The native routes below load the entire [skills directory](../skills/). Installing both can give you duplicate commands.
+
+For a tool outside the registry, use `npx contextkiln add bug-repro --agent universal` if it reads `.agents/skills`. For a chat without skill support, paste the instructions from the [Workshop](../explorer/README.md). See the [chat examples](commands.md) to invoke an individual skill.
 
 These are repository installs, not listings in a public store. The plugin has no background process, hooks, or MCP server. Your agent still needs its own access to any media or running app you want it to inspect.
 
@@ -28,6 +30,14 @@ node scripts/kiln.mjs debug codex
 Use a full commit SHA instead of `local` for a pinned GitHub command. Omit the source argument for the default branch. Run `node scripts/kiln.mjs --help` for the full list of targets.
 
 ## Claude Code
+
+From a [Claude Code 2.1.275+ session](https://code.claude.com/docs/en/plugins/install), run the following.
+
+```text
+/plugin install contextkiln --marketplace soumyachk101/contextkiln
+```
+
+Or use the two terminal commands below. Claude Code can run `npm ci` in its plugin cache. If the package registry is unavailable, use the offline Workshop to copy the instructions.
 
 ```sh
 claude plugin marketplace add soumyachk101/contextkiln
@@ -106,11 +116,11 @@ Run `node scripts/validate-plugins.mjs` from the repository root. The offline ch
 
 When shipping changed skills, bump the version in all three plugin manifests and the entries in `skills/index.json` so clients refresh their caches.
 
-For a full offline guide check, run `node --test scripts/kiln.test.mjs`. On a POSIX system, you can also test every kit against every portable target in temporary projects after priming npm's cache:
+After `npm ci --ignore-scripts`, run the offline guide tests and exercise both project installers in temporary directories.
 
 ```sh
-npx --yes skills --version
-node scripts/check-installs.mjs
+npm test
+npm run test:installs
 ```
 
-This checks the installer report, project scope and file contents. It does not start any of the six editors.
+The matrix checks the installer report, project scope, destination and source files for every registered target. For Eve the Skills CLI reflows YAML, so the check compares parsed metadata and the Markdown body. The matrix never starts an editor.

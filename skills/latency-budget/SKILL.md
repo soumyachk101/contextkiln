@@ -16,7 +16,7 @@ Set the finish line first. A request completing, a spinner appearing and a usabl
 ## Compare
 
 1. Replay the same workload on each available version. Alternate baseline and candidate to expose drift. Keep setup outside the timed interval unless startup is part of the claim. Check that both produce the same correct result.
-2. Preserve the samples and units. Report counts, median and range per condition. For a required percentile, name the calculation and whether the sample can support it. With a handful of observations, show the raw times rather than implying reliable tail behavior.
+2. Preserve the samples and units. Report successful completions over attempts, median and range per condition. Keep timeouts and wrong results visible alongside the timings. A timeout gives a lower bound on the wait. Never substitute the cutoff for a completion time. For a requested percentile, name the method and whether the sample supports it.
 3. For a slow run, locate the largest wait on the critical path. Avoid adding overlapping spans. Name the smallest follow-up measurement that distinguishes two plausible causes. If instrumentation changes the experience, rerun without it before claiming an improvement.
 
 ## Handoff
@@ -25,4 +25,6 @@ State **met**, **missed** or **inconclusive** for the exact contract. Include re
 
 ## Example
 
-Time from pressing Enter to the first selectable search result. A faster empty list is a failed check, not a speedup. Measure cached queries separately so repeated searches don't hide the initial wait.
+Use latency-budget. Measure from pressing Enter to the first selectable search result. Separate cold and cached runs. Report timeouts and failed searches alongside the timings.
+
+Suppose three cold attempts give 240 ms, 280 ms and no result by 1,000 ms. Report two completions in three attempts, a 260 ms median among completions and one timeout. Inspect the result ID so an old selectable row cannot end the timer for a new query.

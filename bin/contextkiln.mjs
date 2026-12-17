@@ -1,36 +1,20 @@
 #!/usr/bin/env node
+/**
+ * [INPUT]: Reads bundled instructions and the pinned target registry from lib/catalog.mjs.
+ * [OUTPUT]: Prints discovery results, chat prompts and previews or copies reviewed skills.
+ * [POS]: The npm entry point owns scope and file writes. The offline Workshop only prints commands.
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
 import { lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { isAbsolute, join, parse, relative, resolve, sep } from 'node:path'
 import { createInterface } from 'node:readline/promises'
-import commands from '../lib/install-command.js'
+import { version, skills, kits, quickPicks, targets as catalog, findSkills } from '../lib/catalog.mjs'
 
-const json = file => JSON.parse(readFileSync(new URL('../' + file, import.meta.url), 'utf8'))
-const version = json('package.json').version
-const kits = json('field-kits.json')
-const pins = json('skills/index.json')
-const validSlug = /^[a-z]+(?:-[a-z]+)*$/
-const skills = new Map(pins.skills.map(({ name, version: skillVersion, files }) => {
-  if (!validSlug.test(name) || skillVersion !== version || files?.length !== 1 || files[0] !== 'SKILL.md') {
-    throw Error('Packaged skill catalog is inconsistent.')
-  }
-  const file = readFileSync(new URL('../skills/' + name + '/SKILL.md', import.meta.url), 'utf8')
-  const description = file.match(/^description: +(.+)$/m)?.[1]?.trim()
-  if (!description) throw Error('Missing skill description: ' + name)
-  return [name, description]
-}))
-const quickPicks = commands.agents
 const aliases = new Map([
   ['claude', 'claude-code'], ['copilot', 'github-copilot'], ['gemini', 'gemini-cli'],
   ['kiro', 'kiro-cli'], ['qwen', 'qwen-code'],
 ])
-async function catalog() {
-  const { getSupportedAgents } = await import('skills')
-  const byId = new Map(getSupportedAgents().map(target => [target.id, target]))
-  return [...quickPicks.map(id => byId.get(id)), ...[...byId.values()]
-    .filter(target => !quickPicks.includes(target.id))
-    .sort((a, b) => a.name.localeCompare(b.name, 'en'))].filter(Boolean)
-}
 const interactive = Boolean(process.stdin.isTTY && process.stdout.isTTY)
 
 function help() {
@@ -39,42 +23,53 @@ function help() {
 Usage
   contextkiln                        Pick a skill or kit interactively
   contextkiln list                   List skills and kits
-  contextkiln agents                 List supported editor and CLI targets
+  contextkiln agents [words]         List or search tools and their IDs
   contextkiln find <words>           Search skill names and descriptions
-  contextkiln add <skill-or-kit> --agent <target> [--yes]
+  contextkiln show <skill-or-kit>    See starter prompts for installed skills
+  contextkiln prompt <skill>         Print full instructions for a chat without skills
+  contextkiln add <skill-or-kit> --agent <id[,id...]> [--dry-run | --yes]
   contextkiln --help | --version
 
 Add writes to the current project only. Use --yes only to approve a reviewed project copy.
-For several targets or a global install in your home directory, use the interactive picker.
-Nothing is installed by agents, list, find, help, or opening the picker.`)
+Preview with --dry-run. For a global install, use the interactive picker.
+Try: contextkiln add debug --agent gemini-cli,github-copilot --dry-run
+Nothing is installed by agents, list, find, show, prompt, help, or opening the picker.`)
 }
 
 function list() {
   console.log(`Field kits (${kits.length})\n` + kits.map(kit => `  ${kit.name} — ${kit.task}\n    ${kit.skills.join(', ')}`).join('\n'))
-  console.log(`\nIndividual skills (${skills.size})\n` + renderSkills([...skills]))
+  console.log(`\nIndividual skills (${skills.size})\n` + renderSkills([...skills.values()]))
 }
-const renderSkills = rows => rows.map(([name, description]) => '  ' + name + ' — ' + description).join('\n')
+const renderSkills = rows => rows.map(({ name, description }) => '  ' + name + ' — ' + description).join('\n')
 
 function selection(value) {
   const kit = kits.find(({ name }) => name === value)
-  if (kit && kit.skills.length && kit.skills.every(name => skills.has(name))) return kit.skills
+  if (kit) return kit.skills
   if (skills.has(value)) return [value]
   throw Error('Unknown skill or kit. Run contextkiln list.')
+}
+
+function show(value) {
+  const rows = selection(value).map(name => skills.get(name))
+  console.log('Try one prompt at a time in your agent chat after installing the skill.\n')
+  console.log(rows.map(({ name, prompt }) => name + '\n' + prompt).join('\n\n'))
 }
 
 function addArgs(args) {
   const [name, ...flags] = args
   let agent
   let yes = false
+  let dryRun = false
   if (!name || name.startsWith('-')) throw Error('Specify a skill or kit: contextkiln add debug --agent codex')
   for (let i = 0; i < flags.length; i++) {
     const flag = flags[i]
-    if (flag === '--yes' && !yes) yes = true
+    if (flag === '--yes' && !yes && !dryRun) yes = true
+    else if (flag === '--dry-run' && !dryRun && !yes) dryRun = true
     else if ((flag === '--agent' || flag === '-a') && !agent && flags[i + 1] && !flags[i + 1].startsWith('-')) {
       agent = flags[++i]
     } else throw Error('Invalid add arguments. Run contextkiln --help.')
   }
-  return { names: selection(name), agent, yes }
+  return { names: selection(name), agent, yes, dryRun }
 }
 
 function scopedRoot(scope) {
@@ -128,6 +123,16 @@ function findTarget(input, targets, numbers = false) {
   const word = input.trim().toLowerCase().replace(/[ _]+/g, '-')
   if (numbers && /^[1-9]\d*$/.test(word)) return targets[Number(word) - 1]
   return targets.find(({ id }) => id === (aliases.get(word) ?? word))
+}
+
+function matchTargets(query, targets) {
+  const terms = query.toLowerCase().trim().split(/\s+/)
+  return targets.filter(({ name, id }) => terms.every(term => (name + ' ' + id).toLowerCase().includes(term)))
+}
+
+function selectTargets(input, targets, numbers = false) {
+  const selected = input.split(',').map(item => findTarget(item, targets, numbers))
+  return selected.every(Boolean) ? [...new Set(selected)] : null
 }
 
 function showTargets(targets, visible = targets) {
@@ -192,7 +197,7 @@ async function approve(prompt, signal) {
   }
 }
 
-async function add({ names, targets, scope = 'project', yes }, signal, rl) {
+async function add({ names, targets, scope = 'project', yes, dryRun }, signal, rl) {
   const plan = planCopy(targets, names, scope)
   checkDestinations(plan)
   const label = scope === 'global' ? 'Global (home)' : 'Project'
@@ -201,6 +206,10 @@ async function add({ names, targets, scope = 'project', yes }, signal, rl) {
     console.log('Editors: ' + targets.join(', ') + '\nCopy to: ' + dir)
     if (targets.length > 1) console.log('Shared skills folder; one copy per skill.')
     for (const name of names) console.log('  ' + join(dir, name, 'SKILL.md'))
+  }
+  if (dryRun) {
+    console.log('Dry run. No files were changed.')
+    return
   }
   if (!yes) {
     if (!interactive) throw Error('No files were changed. Review the selection and rerun with --yes to approve.')
@@ -228,6 +237,7 @@ async function add({ names, targets, scope = 'project', yes }, signal, rl) {
       console.log('Copied ' + name + ' → ' + file)
     }
   }
+  console.log('Try this in chat: ' + skills.get(names[0]).prompt)
   console.log('Open a new session in the selected editor or CLI to use the skills.')
 }
 
@@ -241,15 +251,13 @@ async function chooseTargets(rl, signal) {
     if (!input) return null
     if (input === '?') { showTargets(targets); continue }
     if (input.startsWith('/')) {
-      const terms = input.slice(1).toLowerCase().trim().split(/\s+/)
-      const matches = targets.filter(({ name, id }) => terms.every(term =>
-        (name + ' ' + id).toLowerCase().includes(term)))
+      const matches = matchTargets(input.slice(1), targets)
       if (matches.length) showTargets(targets, matches)
-      else console.log('No matching editors.')
+      else console.log('No matching editors. Try universal for .agents/skills or use contextkiln prompt <skill>.')
       continue
     }
-    const selected = input.split(',').map(item => findTarget(item, targets, true))
-    if (selected.every(Boolean)) return [...new Set(selected)]
+    const selected = selectTargets(input, targets, true)
+    if (selected) return selected
     console.log('At least one choice is unknown. Use listed numbers or IDs; no wildcard selection.')
   }
 }
@@ -267,13 +275,17 @@ async function chooseScope(rl, signal) {
 async function picker(signal) {
   console.log(`ContextKiln ${version} — Choose a skill or field kit\n`)
   for (const [i, kit] of kits.entries()) console.log(`  ${i + 1}. ${kit.name} — ${kit.task}`)
-  console.log('\nType a kit number, kit name or skill name. Type ? to list skills.')
+  console.log('\nType a kit number, kit name or skill name. Type ? to list skills or /word to search.')
   await approve(async (rl, signal) => {
     let names
     while (!names) {
       const input = (await rl.question('Skill or kit (Enter to exit): ', { signal })).trim()
       if (!input) return
-      if (input === '?') { console.log(renderSkills([...skills])); continue }
+      if (input === '?' || input.startsWith('/')) {
+        const query = input.slice(1).trim()
+        console.log(renderSkills(query ? findSkills(query) : [...skills.values()]) || 'No matching skills.')
+        continue
+      }
       const name = /^[1-9]\d*$/.test(input) ? kits[Number(input) - 1]?.name : input
       try { names = selection(name) } catch (error) { console.log(error.message) }
     }
@@ -291,22 +303,29 @@ async function run(args, signal) {
   if ((!verb || verb === '--help' || verb === '-h' || verb === 'help') && !rest.length) return help()
   if ((verb === '--version' || verb === '-v') && !rest.length) { console.log(version); return }
   if (verb === 'list' && !rest.length) return list()
-  if (verb === 'agents' && !rest.length) {
+  if (verb === 'show' && rest.length === 1) return show(rest[0])
+  if (verb === 'prompt' && rest.length === 1) {
+    const skill = skills.get(rest[0])
+    if (!skill) throw Error('Choose one skill. Run contextkiln list to see the IDs.')
+    console.log(skill.body)
+    return
+  }
+  if (verb === 'agents' && !rest.some(word => word.startsWith('-'))) {
     const targets = await catalog()
-    console.log('Editor targets (' + targets.length + ')')
-    showTargets(targets)
+    const visible = matchTargets(rest.join(' '), targets)
+    console.log('Editor targets (' + visible.length + ')')
+    showTargets(targets, visible)
+    if (!visible.length) console.log('No matches. Use universal for .agents/skills or contextkiln prompt <skill> for chat.')
     return
   }
   if (verb === 'add') {
-    const { names, agent, yes } = addArgs(rest)
-    const target = agent && findTarget(agent, await catalog())
-    if (!target) throw Error('Choose an editor with --agent. Run contextkiln agents for the list.')
-    return add({ names, targets: [target], yes }, signal)
+    const { names, agent, yes, dryRun } = addArgs(rest)
+    const targets = agent && selectTargets(agent, await catalog())
+    if (!targets) throw Error('Choose valid IDs with --agent. Run contextkiln agents for the list.')
+    return add({ names, targets, yes, dryRun }, signal)
   }
   if (verb === 'find' && rest.length && !rest.some(word => word.startsWith('-'))) {
-    const terms = rest.join(' ').toLowerCase().trim().split(/\s+/).filter(Boolean)
-    if (!terms.length) throw Error('Enter search terms, for example: contextkiln find keyboard')
-    const matches = [...skills].filter(([name, description]) => terms.every(term => (name + ' ' + description).toLowerCase().includes(term)))
+    const matches = findSkills(rest.join(' '))
     console.log(matches.length ? renderSkills(matches) : 'No matching skills.')
     return
   }

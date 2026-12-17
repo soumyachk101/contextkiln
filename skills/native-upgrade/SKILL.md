@@ -1,19 +1,21 @@
 ---
 name: native-upgrade
-description: Replace one custom browser interaction with a native web feature while preserving supported runtimes and accessibility. Use for legacy overlays, responsive components, or progressively enhanced interactions.
+description: Assess a native web feature to replace custom browser interactions or legacy overlays. Check responsive components, accessibility, supported runtimes and fallback behavior.
 ---
 
 # Native upgrade
 
-Pick one behavior, not a sweep of every old pattern. Name what the replacement would remove: a dependency, an event handler, or an observable failure.
+Choose one interaction. Identify the dependency, event listener or observable failure that a native implementation could remove. For a review, stop at the decision. Edit only when requested.
 
-1. Write the current interaction contract: trigger, result, dismissal or retry, and where focus goes. Check callers before treating a search hit as dead code.
-2. Find the project's actual browser and embedded-webview floor. Verify the specific feature against current platform docs and compatibility evidence; record dates and missing runtimes. If the support floor is unknown, keep the existing path.
-3. Decide between native-only, capability-gated enhancement, and keeping the implementation. Use one path per interaction; don't bind two controls or depend on animation to complete a task.
+1. Record the trigger, effect, dismissal or retry, and focus destination. Check all callers before removing shared logic. Capture one baseline run with local test data when possible.
+2. Identify the oldest supported browser and embedded webview from project policy. Check the exact feature and options in primary documentation. Note links, versions, dates and any flags. If support remains unknown, retain the current path.
+3. Choose native-only, progressive enhancement or the existing behavior. For an enhancement, check the required capability at the point of use. A method's presence alone cannot establish behavior. Keep one owner for each action so listeners never run twice.
 4. Replay the same scenario on both versions. Where there is a fallback, exercise it independently. Include keyboard, focus return, cancellation, and reduced motion or narrow layout where relevant. Label simulated feature absence separately from a real browser run.
 
-Return the contract, compatibility decision, checks observed or not run, and the smallest rollback. Claim a speed change only after comparable measurement.
+Report the decision per runtime, the evidence and the smallest rollback. Without a browser, give an unrun replay for both paths. Claim a speed change only after comparable measurement.
 
 ## Example
 
-Navigation must still work when a view transition is unavailable. Check Back and focus without motion before testing the enhanced path.
+Use native-upgrade. Assess view transitions for item navigation. Check Back, focus and the fallback in our supported browsers before changing code.
+
+Open an item, return with Back, then open another item. Check the route, history entries and keyboard focus with transitions enabled, disabled and unavailable. A skipped animation must still update the route exactly once. If any path duplicates navigation, keep the original navigation code and limit the enhancement to presentation.

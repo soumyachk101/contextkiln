@@ -1,33 +1,24 @@
-// Read-only guide. Print a command for review; never execute it.
-import { readFileSync } from 'node:fs'
+/**
+ * [INPUT]: Uses the shared skill reader and offline target formatter.
+ * [OUTPUT]: Lists kits, searches skills and prints project install commands.
+ * [POS]: Works from an extracted checkout without installing dependencies or writing files.
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
+import { kits, skills, findSkills } from '../lib/catalog.mjs'
 import install from '../lib/install-command.js'
 
-const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8')
-export const kits = JSON.parse(read('field-kits.json'))
+export { kits }
 export const { agents } = install
-const slug = /^[a-z]+(?:-[a-z]+)*$/
-
-const catalog = JSON.parse(read('skills/index.json')).skills.map(({ name }) => {
-  if (!slug.test(name)) throw Error('Invalid skill name in catalog')
-  const file = read('skills/' + name + '/SKILL.md')
-  const description = file.match(/^description: +(.+)$/m)?.[1]
-  if (!description) throw Error('Missing description for ' + name)
-  return { name, description }
-})
 
 export function find(query) {
-  const words = query.trim().toLowerCase().split(/\s+/)
-  if (!words[0]) throw Error('Try: node scripts/kiln.mjs find keyboard')
-  return catalog.filter(({ name, description }) => {
-    const text = (name + ' ' + description).toLowerCase()
-    return words.every(word => text.includes(word))
-  })
+  if (!query.trim()) throw Error('Try: node scripts/kiln.mjs find keyboard')
+  return findSkills(query).map(({ name, description }) => ({ name, description }))
 }
 
 export function command(selection, agent, revision) {
   const kit = kits.find(kit => kit.name === selection)
   const names = kit ? kit.skills : [selection]
-  if (!names.length || !names.every(name => catalog.some(skill => skill.name === name))) {
+  if (!names.length || !names.every(name => skills.has(name))) {
     throw Error('Unknown skill or kit. Run node scripts/kiln.mjs to list them.')
   }
   return install.format(names, agent, revision)

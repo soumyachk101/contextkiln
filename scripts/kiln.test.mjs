@@ -1,9 +1,16 @@
+/**
+ * [INPUT]: Compares guide output to local examples, skill files and the pinned registry.
+ * [OUTPUT]: Checks all command combinations, invalid arguments and example results.
+ * [POS]: Verifies the offline command guide without invoking the installer.
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { agents, command, find, kits } from './kiln.mjs'
+import { getSupportedAgents } from 'skills'
 
 const root = new URL('../', import.meta.url)
 const script = file => fileURLToPath(new URL(file, root))
@@ -31,7 +38,7 @@ test('search matches all terms, regardless of order and case', () => {
 })
 
 test('all kits and individual skills print only their own names for each target', () => {
-  assert.equal(agents.length, 6)
+  assert.deepEqual(agents.toSorted(), getSupportedAgents().map(agent => agent.id).sort())
   for (const agent of agents) {
     for (const kit of kits) {
       assert.equal(command(kit.name, agent), 'npx skills add soumyachk101/contextkiln --skill ' + kit.skills.join(' ') + ' -a ' + agent)

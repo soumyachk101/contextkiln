@@ -1,4 +1,10 @@
 <!doctype html>
+<!--
+  [INPUT]: Loads the local catalog before the shared formatter and Workshop controller.
+  [OUTPUT]: Exposes the skill library, project command builder and offline Markdown downloads.
+  [POS]: Serves as the offline entry point from a full repository checkout.
+  [PROTOCOL]: Update this header on change, then check AGENTS.md
+-->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -7,8 +13,8 @@
   <title>ContextKiln · Workshop</title>
   <link rel="icon" href="../assets/icon.png">
   <link rel="stylesheet" href="workshop.css">
-  <script defer src="../lib/install-command.js"></script>
   <script defer src="catalog.js"></script>
+  <script defer src="../lib/install-command.js"></script>
   <script defer src="workshop.js"></script>
 </head>
 <body>
@@ -28,7 +34,7 @@
       <div>
         <p class="eyebrow">THE WORKSHOP <span aria-hidden="true">/</span> <span id="version"></span></p>
         <h1>Pick the work.<br><em>Pack the skills.</em></h1>
-        <p class="lead">One skill for a narrow job, a kit for a bigger one. Read the instructions before you take them into your editor.</p>
+        <p class="lead">Read a skill, build a kit and copy the install command for your coding tool. Open any skill for a prompt to use in chat.</p>
       </div>
       <div class="kiln-plate" aria-hidden="true">
         <svg class="dial" viewBox="0 0 280 238" fill="none">
@@ -91,7 +97,15 @@
 
         <div class="install">
           <p class="eyebrow"><span>03</span> / TAKE IT WITH YOU</p>
-          <label><span>Target editor</span><select id="agent"></select></label>
+          <label>
+            <span>Find a tool by name or ID</span>
+            <input type="search" id="agent-search" placeholder="Try Copilot or gemini-cli" autocomplete="off" spellcheck="false" aria-controls="agent">
+          </label>
+          <label>
+            <span>Target editor or CLI</span>
+            <select id="agent" aria-describedby="agent-status"></select>
+          </label>
+          <p class="kit-hint" id="agent-status" role="status"></p>
           <label>
             <span>Install source</span>
             <select id="source">
@@ -110,7 +124,7 @@
             <textarea id="command" rows="4" readonly spellcheck="false" aria-describedby="command-note"></textarea>
           </label>
           <button class="accent copy" id="copy" type="button" disabled>Copy command</button>
-          <p id="copy-status" role="status"></p>
+          <p class="copy-status" id="copy-status" role="status"></p>
           <p class="kit-hint" id="command-note">This page creates text only. Review commands before running them in your project.</p>
         </div>
       </aside>
@@ -128,6 +142,20 @@
       <form method="dialog"><button type="submit" class="quiet" autofocus>Close</button></form>
     </div>
     <h2 id="detail-heading"></h2>
+    <div class="prompt">
+      <label>
+        <span>Chat prompt</span>
+        <textarea id="prompt" rows="4" readonly spellcheck="false" aria-describedby="prompt-note"></textarea>
+      </label>
+      <p class="kit-hint" id="prompt-note">Already installed? Adapt the prompt in a new chat. Otherwise paste the instructions or attach the Markdown file and describe your task.</p>
+      <div class="prompt-actions">
+        <button class="accent" type="button" id="copy-prompt">Copy prompt</button>
+        <button class="quiet" type="button" id="copy-instructions">Copy instructions</button>
+        <a class="quiet" id="download-skill" download>Download .md</a>
+      </div>
+      <p class="copy-status" id="prompt-status" role="status"></p>
+      <textarea id="instructions" rows="6" readonly spellcheck="false" aria-label="Full instructions" hidden></textarea>
+    </div>
     <div id="detail-body"></div>
     <div class="dialog-actions">
       <a id="detail-source" class="quiet" href="../skills/">Open SKILL.md</a>

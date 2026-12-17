@@ -16,8 +16,12 @@ Start with the observable rule. “Disabled when empty” needs a definition of 
 
 ## Output
 
-Return **setup | action | expected | risk | layer | status**. Keep unrun cases separate from observed results. If the rule is unclear, give one input with competing outcomes and ask which is right. Don't freeze a guess into a test.
+Return **setup | action | expected | risk | layer | status**. Link a row to an existing test only if it checks that outcome. Distinguish missing coverage from an existing test you could not run. If the rule is unclear, give one input with competing outcomes and ask which is right.
 
 ## Example
 
-A search box clears when Reset is pressed. A single test that clears a finished search misses a stale update. Start a search, reset while it is pending, then complete it. Assert both a blank field and no stale results. Keep a normal completed search too: dropping every response would pass the reset test.
+Use test-matrix. Choose the smallest set of cases for stale search results after Reset or a newer query. Give the expected list and the mistake each case catches.
+
+- **Reset while pending.** Start `tea`, reset, then complete `tea`. Expect an empty list. Clearing only the current results misses this case.
+- **Two requests.** Start `tea`, then `coffee`. Finish `coffee` first. The list must still show `coffee` when `tea` arrives. A guard that works only on Reset misses this case.
+- **Normal search.** Finish `tea` without interruption. Expect `tea`. Discarding every response would also leave the list empty after Reset.
