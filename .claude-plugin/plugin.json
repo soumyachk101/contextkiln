@@ -1,6 +1,6 @@
 {
   "name": "contextkiln",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "33 skills for coding agents: clarify a brief, reproduce a bug, verify a change and hand off the evidence.",
   "author": {
     "name": "Soumya Chakraborty"
