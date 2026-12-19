@@ -1,12 +1,12 @@
 {
   "name": "contextkiln",
-  "version": "1.6.0",
+  "version": "1.5.2",
   "lockfileVersion": 3,
   "requires": true,
   "packages": {
     "": {
       "name": "contextkiln",
-      "version": "1.6.0",
+      "version": "1.5.2",
       "license": "MIT",
       "dependencies": {
         "skills": "1.11.0"

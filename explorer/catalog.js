@@ -8,7 +8,7 @@
   if (typeof module === 'object' && module.exports) module.exports = catalog
   else globalThis.ContextKilnCatalog = catalog
 })({
-  "version": "1.6.0",
+  "version": "1.5.2",
   "agents": [
     {
       "id": "claude-code",

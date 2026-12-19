@@ -199,7 +199,7 @@ npx contextkiln add backfill-replay --agent windsurf
 - **Global CLI** — `npm install -g contextkiln` puts the command on your PATH. Install skills separately.
 - **Pinned release** — `npx contextkiln@1.5.1` selects the [1.5.1 catalog](https://www.npmjs.com/package/contextkiln/v/1.5.1).
 
-**From version 1.6.0** you can search tools, preview several destinations and print prompts from the terminal. To try these from a checkout, run `npm ci --ignore-scripts` once and replace `npx contextkiln` with `node bin/contextkiln.mjs`.
+**From version 1.5.2** you can search tools, preview several destinations and print prompts from the terminal. To try these from a checkout, run `npm ci --ignore-scripts` once and replace `npx contextkiln` with `node bin/contextkiln.mjs`.
 
 ```sh
 npx contextkiln agents copilot
@@ -378,7 +378,7 @@ The CLI reads the `skills@1.11.0` registry. The [installation checks](https://gi
 <details>
 <summary><strong>Local CLI checks and earlier installer benchmark</strong></summary>
 
-### ContextKiln 1.6.0 on macOS
+### ContextKiln 1.5.2 on macOS
 
 Each check used an isolated home and a local copy of the project. These checks cover installation and discovery. They did not run a model or an IDE chat session.
 
